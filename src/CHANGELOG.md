@@ -1,6 +1,36 @@
 # Changelog
 
+[compare changes](https://github.com/antosubash/abp-react/compare/2.6.0...v2.7.0)
+
+### 🚀 Enhancements
+
+- **ui:** Replace shadcn/ui and Tailwind with the nuvui design system ([#247](https://github.com/antosubash/abp-react/pull/247))
+
+### 🩹 Fixes
+
+- **security:** Update all dependencies and resolve audit vulnerabilities ([#248](https://github.com/antosubash/abp-react/pull/248))
+
+### ❤️ Contributors
+
+- Sajan ([@sajanv88](http://github.com/sajanv88))
+
 [compare changes](https://github.com/antosubash/abp-react/compare/2.5.17...v2.6.0)
+
+## v2.7.0
+
+[compare changes](https://github.com/antosubash/abp-react/compare/2.6.0...v2.7.0)
+
+### 🚀 Enhancements
+
+- **ui:** Replace shadcn/ui and Tailwind with the nuvui design system ([#247](https://github.com/antosubash/abp-react/pull/247))
+
+### 🩹 Fixes
+
+- **security:** Update all dependencies and resolve audit vulnerabilities ([#248](https://github.com/antosubash/abp-react/pull/248))
+
+### ❤️ Contributors
+
+- Sajan ([@sajanv88](http://github.com/sajanv88))
 
 ### 🚀 Enhancements
 
