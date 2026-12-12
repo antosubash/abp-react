@@ -11,7 +11,8 @@ import { VoloCmsKitContentsPageDto } from '@/client'
 import { PageComments } from '@/components/comment/PageComments'
 import { htmlToPuckData, isPuckData } from '@/components/puck'
 import { config } from '@/components/puck/config'
-import { Render } from '@measured/puck'
+import { migratePuckData } from '@/components/puck/migrate'
+import { Render } from '@puckeditor/core'
 import {
   Alert,
   AlertDescription,
@@ -160,7 +161,7 @@ export const PageView = ({ page }: PageViewProps) => {
 
     // Check if the parsed content is Puck data
     if (isPuckData(parsedContent)) {
-      return parsedContent
+      return migratePuckData(parsedContent)
     }
 
     // If it's not Puck data, convert HTML to Puck data

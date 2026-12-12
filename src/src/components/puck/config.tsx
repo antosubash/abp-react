@@ -1,4 +1,4 @@
-import type { Config } from '@measured/puck'
+import type { Config } from '@puckeditor/core'
 import { ButtonBlockConfig } from './components/ButtonBlock/config'
 import { CardBlockConfig } from './components/CardBlock/config'
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
-import { ActionBar, Puck, createUsePuck, usePuck } from '@measured/puck'
+import { ActionBar, Puck, createUsePuck, usePuck } from '@puckeditor/core'
 import {
   Badge,
   Button,
@@ -28,6 +28,7 @@ import {
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { config } from './config'
 import './puck-editor.css'
+import { migratePuckData } from './migrate'
 import { ensureValidPuckData } from './utils'
 
 export interface PuckEditorProps {
@@ -235,7 +236,7 @@ export const PuckEditor = ({
         }
       }
       
-      return ensureValidPuckData(processed) as any
+      return ensureValidPuckData(migratePuckData(processed)) as any
     } catch (error) {
       console.error('PuckEditor data processing error:', error)
       setHasError(true)
