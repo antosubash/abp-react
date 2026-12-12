@@ -8,7 +8,8 @@ import { useTenants } from '@/lib/hooks/useTenants'
 import { Permissions } from '@/lib/utils'
 import { Avatar, AvatarFallback, Badge } from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ColumnDef, PaginationState, getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { pagedFeatures, type PagedColumnDef } from '@/lib/table'
+import { PaginationState, useTable } from '@tanstack/react-table'
 import { Globe } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { PermissionActions } from '../permission/PermissionActions'
@@ -58,7 +59,7 @@ export const TenantList = () => {
     [pageIndex, pageSize]
   )
 
-  const defaultColumns: ColumnDef<TenantDto>[] = useMemo(
+  const defaultColumns: PagedColumnDef<TenantDto>[] = useMemo(
     () => [
       {
         header: 'Tenant Management',
@@ -167,14 +168,14 @@ export const TenantList = () => {
     setSearchStr(value)
   }
 
-  const table = useReactTable({
+  const table = useTable({
+    features: pagedFeatures,
     data: data?.items ?? [],
-    pageCount: data?.totalCount ?? -1,
+    rowCount: data?.totalCount ?? 0,
     state: {
       pagination,
     },
     columns: defaultColumns,
-    getCoreRowModel: getCoreRowModel(),
     onPaginationChange: setPagination,
     manualPagination: true,
   })

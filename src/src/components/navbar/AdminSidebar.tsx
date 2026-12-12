@@ -20,7 +20,8 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from '@nuvui/react'
-import { BookOpen, ChevronDown, Github } from 'lucide-react'
+import { GithubIcon } from '@/components/shared/GithubIcon'
+import { BookOpen, ChevronDown } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
@@ -119,7 +120,7 @@ export function AdminSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip="GitHub">
               <a href="https://github.com/antosubash/abp-react" target="_blank" rel="noreferrer">
-                <Github />
+                <GithubIcon aria-hidden />
                 <span>GitHub</span>
               </a>
             </SidebarMenuButton>

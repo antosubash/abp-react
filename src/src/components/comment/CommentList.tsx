@@ -8,7 +8,8 @@ import { useComments } from '@/lib/hooks/useComments'
 import { Permissions } from '@/lib/utils'
 import { Avatar, AvatarFallback, Badge } from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ColumnDef, PaginationState, getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { pagedFeatures, type PagedColumnDef } from '@/lib/table'
+import { PaginationState, useTable } from '@tanstack/react-table'
 import { useMemo, useState } from 'react'
 import { PermissionActions } from '../permission/PermissionActions'
 import { AddComment } from './AddComment'
@@ -62,12 +63,12 @@ export const CommentList = () => {
     []
   )
 
-  const table = useReactTable({
+  const table = useTable({
+    features: pagedFeatures,
     data: (data as any)?.items ?? [],
-    pageCount: (data as any)?.totalCount ?? -1,
+    rowCount: (data as any)?.totalCount ?? 0,
     state: { pagination },
     columns,
-    getCoreRowModel: getCoreRowModel(),
     onPaginationChange: setPagination,
     manualPagination: true,
   })
@@ -150,7 +151,7 @@ function initialsOf(name: string) {
 const getCommentColumns = (actions: {
   onEdit: (comment: CommentWithAuthorDto) => void
   onDelete: (comment: CommentWithAuthorDto) => void
-}): ColumnDef<CommentWithAuthorDto>[] => [
+}): PagedColumnDef<CommentWithAuthorDto>[] => [
   {
     header: 'Comment Management',
     columns: [

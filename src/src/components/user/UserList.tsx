@@ -9,8 +9,10 @@ import { useUsers } from '@/lib/hooks/useUsers'
 import { Permissions, USER_ROLE } from '@/lib/utils'
 import { Avatar, AvatarFallback, Badge, Skeleton } from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ColumnDef, PaginationState, getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { pagedFeatures, type PagedColumnDef } from '@/lib/table'
+import { PaginationState, useTable } from '@tanstack/react-table'
 import { CircleCheck, CircleSlash } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { PermissionActions } from '../permission/PermissionActions'
 import { DeleteUser } from './DeleteUser'
@@ -46,6 +48,7 @@ export const UserList = () => {
     setUserActionDialog(null)
   }
 
+  const router = useRouter()
   const columns = useMemo(
     () =>
       getUserColumns({
@@ -55,7 +58,7 @@ export const UserList = () => {
             userDto: user as IdentityUserUpdateDto,
             dialogType: 'edit',
           }),
-        onPermission: (user) => (window.location.href = `/admin/permissions/user/${user.userName}`),
+        onPermission: (user) => router.push(`/admin/permissions/user/${user.userName}`),
         onDelete: (user) =>
           setUserActionDialog({
             userId: user.id!,
@@ -63,15 +66,15 @@ export const UserList = () => {
             dialogType: 'delete',
           }),
       }),
-    []
+    [router]
   )
 
-  const table = useReactTable({
+  const table = useTable({
+    features: pagedFeatures,
     data: data?.items ?? [],
-    pageCount: data?.totalCount ?? -1,
+    rowCount: data?.totalCount ?? 0,
     state: { pagination },
     columns,
-    getCoreRowModel: getCoreRowModel(),
     onPaginationChange: setPagination,
     manualPagination: true,
   })
@@ -189,7 +192,7 @@ const getUserColumns = (actions: {
   onEdit: (user: IdentityUserDto) => void
   onPermission: (user: IdentityUserDto) => void
   onDelete: (user: IdentityUserDto) => void
-}): ColumnDef<IdentityUserDto>[] => [
+}): PagedColumnDef<IdentityUserDto>[] => [
   {
     accessorKey: 'userName',
     header: 'User',

@@ -8,8 +8,10 @@ import { useRoles } from '@/lib/hooks/useRoles'
 import { Permissions, USER_ROLE } from '@/lib/utils'
 import { Badge } from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ColumnDef, PaginationState, getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { pagedFeatures, type PagedColumnDef } from '@/lib/table'
+import { PaginationState, useTable } from '@tanstack/react-table'
 import { Eye, EyeOff, Lock, Shield, ShieldCheck, Sparkles } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { PermissionActions } from '../permission/PermissionActions'
 import { DeleteRole } from './DeleteRole'
@@ -48,7 +50,8 @@ export const RoleList = () => {
   const { isLoading, data, isError } = useRoles(pageIndex, pageSize, searchStr)
   const queryClient = useQueryClient()
 
-  const defaultColumns: ColumnDef<IdentityRoleDto>[] = useMemo(
+  const router = useRouter()
+  const defaultColumns: PagedColumnDef<IdentityRoleDto>[] = useMemo(
     () => [
       {
         accessorKey: 'name',
@@ -123,7 +126,7 @@ export const RoleList = () => {
                     icon: 'permission',
                     policy: Permissions.ROLES_MANAGE_PERMISSIONS,
                     callback: () => {
-                      window.location.href = `/admin/permissions/role/${info.row.original.name}`
+                      router.push(`/admin/permissions/role/${info.row.original.name}`)
                     },
                   },
                   {
@@ -156,21 +159,21 @@ export const RoleList = () => {
         },
       },
     ],
-    []
+    [router]
   )
 
   const onSearchUpdateEvent = (value: string) => {
     setSearchStr(value)
   }
 
-  const table = useReactTable({
+  const table = useTable({
+    features: pagedFeatures,
     data: data?.items ?? [],
-    pageCount: data?.totalCount ?? -1,
+    rowCount: data?.totalCount ?? 0,
     state: {
       pagination,
     },
     columns: defaultColumns,
-    getCoreRowModel: getCoreRowModel(),
     onPaginationChange: setPagination,
     manualPagination: true,
   })

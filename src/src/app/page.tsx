@@ -3,6 +3,7 @@ import { CountUp } from '@/components/landing/CountUp'
 import { HeroBackdrop } from '@/components/landing/HeroBackdrop'
 import '@/components/landing/landing.css'
 import { CtaBackdrop, Marquee } from '@/components/landing/Motion'
+import { GithubIcon } from '@/components/shared/GithubIcon'
 import PublicLayout from '@/layout/public-layout'
 import { Button, HoloCard, TextReveal, TextShimmer } from '@nuvui/react'
 import {
@@ -12,7 +13,6 @@ import {
   Check,
   Cpu,
   Database,
-  Github,
   Globe,
   LayoutDashboard,
   Palette,
@@ -132,7 +132,7 @@ export default async function Home() {
               </Button>
               <Button asChild size="lg" intent="secondary">
                 <a href="https://github.com/antosubash/abp-react" target="_blank" rel="noreferrer">
-                  <Github size={18} aria-hidden />
+                  <GithubIcon size={18} aria-hidden />
                   Star on GitHub
                 </a>
               </Button>
