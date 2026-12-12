@@ -6,7 +6,7 @@ const meta: Meta<typeof WelcomeBlock> = {
   title: 'Puck/WelcomeBlock',
   component: WelcomeBlock,
   parameters: {
-    layout: 'centered',
+    layout: 'padded',
     docs: {
       description: {
         component: 'A welcome block component to greet users.',
@@ -77,7 +77,7 @@ export const WithoutTips: Story = {
   export const CustomColors: Story = {
     args: {
       ...Default.args,
-      backgroundColor: '#1f2937',
-      textColor: '#ffffff',
+      backgroundColor: 'var(--color-primary)',
+      textColor: 'var(--color-primary-foreground)',
     },
   }

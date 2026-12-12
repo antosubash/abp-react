@@ -4,7 +4,7 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](http://makeapullrequest.com)
 [![Next.js](https://img.shields.io/badge/Next.js-black?style=flat&logo=next.js&logoColor=white)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=flat&logo=tailwind-css&logoColor=white)](https://tailwindcss.com/)
+[![nuvui](https://img.shields.io/badge/UI-nuvui-7C3AED?style=flat)](https://nuvui.nuvraxis.com/docs)
 [![Storybook](https://img.shields.io/badge/Storybook-FF4785?style=flat&logo=storybook&logoColor=white)](https://storybook.js.org/)
 
 A modern, high-performance React UI implementation for the [ABP Framework](https://abp.io/). This project serves as a drop-in replacement for the default Angular UI, offering improved performance, better SEO capabilities, and a more modern development experience with advanced features like visual page building and component documentation.
@@ -45,9 +45,9 @@ Check out the live demo at [https://abpreact.antosubash.com/](https://abpreact.a
 ## ✨ Features
 
 - 🎨 **Modern UI/UX**
-  - Responsive design with Tailwind CSS v4
-  - Dark/Light theme support
-  - Modern component library with Radix UI
+  - Responsive design built on the nuvui design system
+  - Dark/Light theme support (`data-theme`, remembered per visitor)
+  - Accessible components from nuvui, on Radix UI primitives
   - Beautiful animations and transitions
 
 - 🔐 **Authentication & Authorization**
@@ -164,8 +164,8 @@ ABP React is built with modern web technologies:
 
 - [Next.js 15](https://nextjs.org/) - React framework for production
 - [TypeScript](https://www.typescriptlang.org/) - Type-safe JavaScript
-- [Tailwind CSS v4](https://tailwindcss.com/) - Utility-first CSS framework
-- [Radix UI](https://www.radix-ui.com/) - Accessible component primitives
+- [nuvui](https://nuvui.nuvraxis.com/docs) - Component library and design tokens
+- [Radix UI](https://www.radix-ui.com/) - Accessible component primitives (via nuvui)
 - [TanStack Query](https://tanstack.com/query) - Data fetching and caching
 - [React Hook Form](https://react-hook-form.com/) - Form management
 - [Zod](https://zod.dev/) - Schema validation
@@ -333,7 +333,7 @@ Special thanks to:
 - [React](https://reactjs.org/) - The UI library
 - [Next.js](https://nextjs.org/) - The framework
 - [TypeScript](https://www.typescriptlang.org/) - The language
-- [Tailwind CSS](https://tailwindcss.com/) - The styling
+- [nuvui](https://nuvui.nuvraxis.com/docs) - The components and styling
 - [Puck](https://measured.co/puck) - The visual page builder
 - [Storybook](https://storybook.js.org/) - The component documentation
 

@@ -1,17 +1,24 @@
+'use client'
 import { commentPublicUpdate, CommentWithAuthorDto, UpdateCommentInput } from '@/client'
-import { useToast } from '@/components/ui/use-toast'
-import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
-
-import { Button } from '@/components/ui/button'
 import {
+  Button,
   Dialog,
+  DialogBody,
+  DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import { Textarea } from '@/components/ui/textarea'
+  Field,
+  FieldControl,
+  FieldLabel,
+  Spinner,
+  Textarea,
+  toast,
+} from '@nuvui/react'
+import { useEffect, useId, useState } from 'react'
+import { useForm } from 'react-hook-form'
 
 type CommentEditProps = {
   commentDto: CommentWithAuthorDto
@@ -20,8 +27,12 @@ type CommentEditProps = {
 }
 export const CommentEdit = ({ commentDto, commentId, onDismiss }: CommentEditProps) => {
   const [open, setOpen] = useState(false)
-  const { toast } = useToast()
-  const { handleSubmit, register } = useForm()
+  const formId = useId()
+  const {
+    handleSubmit,
+    register,
+    formState: { isSubmitting },
+  } = useForm()
 
   const onSubmit = async (data: unknown) => {
     const comment = data as UpdateCommentInput
@@ -30,18 +41,16 @@ export const CommentEdit = ({ commentDto, commentId, onDismiss }: CommentEditPro
         path: { id: commentId },
         body: comment,
       })
-      toast({
-        title: 'Success',
-        description: 'Comment Updated Successfully',
-        variant: 'default',
+      toast('Comment updated', {
+        description: 'The new text is live.',
+        intent: 'success',
       })
       onCloseEvent()
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
-          description: "Comment update wasn&apos;t successful.",
-          variant: 'destructive',
+        toast('Comment not updated', {
+          description: "Comment update wasn't successful. Please try again.",
+          intent: 'danger',
         })
       }
     }
@@ -56,35 +65,41 @@ export const CommentEdit = ({ commentDto, commentId, onDismiss }: CommentEditPro
     setOpen(true)
   }, [])
 
+  const author = commentDto.author?.name || commentDto.author?.userName
+
   return (
     <Dialog open={open} onOpenChange={onCloseEvent}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Update Comment</DialogTitle>
+          <DialogTitle>Edit comment</DialogTitle>
+          <DialogDescription>
+            {author ? `Written by ${author}. ` : ''}Edits show for everyone straight away.
+          </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <section className="flex flex-col space-y-5">
-            <Textarea
-              required
-              placeholder="Comment text"
-              defaultValue={commentDto.text ?? ''}
-              {...register('text')}
-              rows={4}
-            />
-          </section>
-
-          <DialogFooter className="mt-5">
-            <Button
-              onClick={(e: { preventDefault: () => void }) => {
-                e.preventDefault()
-                onCloseEvent()
-              }}
-            >
-              Cancel
-            </Button>
-            <Button type="submit">Save</Button>
-          </DialogFooter>
-        </form>
+        <DialogBody>
+          <form id={formId} onSubmit={handleSubmit(onSubmit)}>
+            <Field required>
+              <FieldLabel>Comment</FieldLabel>
+              <FieldControl>
+                <Textarea
+                  placeholder="Comment text"
+                  defaultValue={commentDto.text ?? ''}
+                  {...register('text')}
+                  rows={5}
+                />
+              </FieldControl>
+            </Field>
+          </form>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button intent="secondary">Cancel</Button>
+          </DialogClose>
+          <Button type="submit" form={formId} disabled={isSubmitting}>
+            {isSubmitting && <Spinner size="sm" label="Saving comment" />}
+            {isSubmitting ? 'Saving…' : 'Save changes'}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

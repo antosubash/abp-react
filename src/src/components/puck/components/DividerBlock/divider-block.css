@@ -1,0 +1,40 @@
+/* DividerBlock: a line between two parts of a page. */
+
+.divider-block {
+  display: flex;
+  justify-content: center;
+}
+
+.divider-block--left {
+  justify-content: flex-start;
+}
+
+.divider-block--right {
+  justify-content: flex-end;
+}
+
+.divider-block__line {
+  max-inline-size: 100%;
+}
+
+/* The styles nuvui's Separator doesn't draw: dashed, dotted and double. */
+.divider-block__rule {
+  flex: none;
+  margin: 0;
+  block-size: 0;
+  border: 0;
+  border-block-start-width: var(--divider-block-size, 1px);
+  border-block-start-color: var(--divider-block-color, var(--color-border));
+}
+
+.divider-block__rule--dashed {
+  border-block-start-style: dashed;
+}
+
+.divider-block__rule--dotted {
+  border-block-start-style: dotted;
+}
+
+.divider-block__rule--double {
+  border-block-start-style: double;
+}

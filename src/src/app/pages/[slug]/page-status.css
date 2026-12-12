@@ -1,0 +1,75 @@
+.page-status {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: min(70dvh, 40rem);
+  padding: calc(var(--spacing) * 10) calc(var(--spacing) * 4);
+  isolation: isolate;
+}
+
+/* A soft glow of the brand behind the card. */
+.page-status::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(40% 50% at 50% 40%, color-mix(in oklab, var(--color-primary) 14%, transparent), transparent 70%),
+    radial-gradient(30% 40% at 65% 60%, color-mix(in oklab, var(--app-accent) 10%, transparent), transparent 70%);
+}
+
+.page-status__card {
+  inline-size: min(30rem, 100%);
+  box-shadow: var(--app-shadow-glow);
+}
+
+.page-status__header {
+  justify-items: center;
+  text-align: center;
+}
+
+.page-status__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  margin-block-end: calc(var(--spacing) * 2);
+  border-radius: var(--radius-lg);
+  color: var(--page-status-tone);
+  background: color-mix(in oklab, var(--page-status-tone) 14%, var(--color-surface));
+  border: 1px solid color-mix(in oklab, var(--page-status-tone) 30%, transparent);
+}
+
+.page-status__icon--warning {
+  --page-status-tone: var(--color-warning);
+}
+
+.page-status__icon--info {
+  --page-status-tone: var(--color-primary);
+}
+
+.page-status__icon--danger {
+  --page-status-tone: var(--color-danger);
+}
+
+.page-status__icon--neutral {
+  --page-status-tone: var(--color-muted-foreground);
+}
+
+.page-status__title {
+  font-size: var(--text-xl);
+}
+
+.page-status__slug {
+  font-size: var(--text-sm);
+  text-align: center;
+  color: var(--color-muted-foreground);
+}
+
+.page-status__slug code {
+  padding: 0.15em 0.45em;
+  border-radius: var(--radius-sm);
+  font-size: 0.9em;
+  color: var(--color-foreground);
+  background: var(--color-muted);
+}

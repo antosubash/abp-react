@@ -1,9 +1,10 @@
-import { PermissionGrantInfoDto } from '@/client'
-import { Permission } from './PermissionToggle'
+'use client'
 
-import clsx from 'clsx'
-import { Button } from '../ui/button'
-import { DialogFooter } from '../ui/dialog'
+import { PermissionGrantInfoDto } from '@/client'
+import { cn } from '@/lib/utils'
+import { Button, DialogFooter, Separator } from '@nuvui/react'
+import { Permission } from './PermissionToggle'
+import './toggle-permission.css'
 import { usePermissionsChanges, UsePermissionsChangesProps } from './usePermissionChanges'
 
 type TogglePermissionProps = UsePermissionsChangesProps & {
@@ -40,40 +41,50 @@ export const TogglePermission = ({
     usePermissionsChanges({ permissions, type })
 
   return (
-    <>
+    <div className="toggle-permission">
       {!hideSelectAll && (
-        <Permission
-          name="Select All"
-          isGranted={hasAllSelected}
-          disabled={disabled}
-          id="select_all"
-          onUpdate={onHasAllSelectedUpdate}
-        />
-      )}
-      {data?.map((dto: PermissionGrantInfoDto, idx) => (
-        <div key={idx}>
+        <>
           <Permission
-            name={dto.displayName!}
-            isGranted={dto.isGranted!}
-            id={dto.displayName!.toLocaleLowerCase().concat(dto.parentName!)}
-            onUpdate={() => {
-              onCurrentPermissionChanges(idx)
-              if (onSelectedUpdate) {
-                onSelectedUpdate(dto)
-              }
-            }}
-            className={clsx('ml-5', {
-              'pl-5': dto.parentName,
-            })}
+            name="Select all"
+            isGranted={hasAllSelected}
             disabled={disabled}
+            id="select_all"
+            onUpdate={onHasAllSelectedUpdate}
+            className="toggle-permission__all"
           />
-        </div>
-      ))}
+          <Separator />
+        </>
+      )}
+      <ul className="toggle-permission__list">
+        {data?.map((dto: PermissionGrantInfoDto, idx) => (
+          <li
+            key={idx}
+            className={cn(
+              'toggle-permission__item',
+              dto.parentName && 'toggle-permission__item--child'
+            )}
+          >
+            <Permission
+              name={dto.displayName!}
+              isGranted={dto.isGranted!}
+              id={dto.displayName!.toLocaleLowerCase().concat(dto.parentName!)}
+              onUpdate={() => {
+                onCurrentPermissionChanges(idx)
+                if (onSelectedUpdate) {
+                  onSelectedUpdate(dto)
+                }
+              }}
+              disabled={disabled}
+            />
+          </li>
+        ))}
+      </ul>
       {!hideSave && (
         <DialogFooter>
           {onCancelEvent && (
             <Button
-              onClick={(e: { preventDefault: () => void }) => {
+              intent="secondary"
+              onClick={(e) => {
                 e.preventDefault()
                 onCancelEvent()
               }}
@@ -85,6 +96,6 @@ export const TogglePermission = ({
           <Button type="submit">Save</Button>
         </DialogFooter>
       )}
-    </>
+    </div>
   )
 }

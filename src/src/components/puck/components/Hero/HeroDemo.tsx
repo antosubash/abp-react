@@ -4,13 +4,12 @@ import { Hero } from './Hero'
 
 export const HeroDemo = () => {
   return (
-    <div className="space-y-16">
+    <div className="stack stack--xl">
       {/* Basic Hero */}
       <Hero
         title="Welcome to Our Amazing Platform"
         subtitle="Discover incredible features that will transform your experience and help you achieve your goals faster than ever before."
-        backgroundColor="#1f2937"
-        textColor="#ffffff"
+        preset="dark-professional"
         showButton={true}
         buttonText="Get Started"
         buttonLink="#"
@@ -28,8 +27,8 @@ export const HeroDemo = () => {
         subtitle="Beautiful gradient backgrounds that create stunning visual impact and modern aesthetics."
         showGradient={true}
         gradientDirection="to-r"
-        gradientColors="#667eea, #764ba2"
-        textColor="#ffffff"
+        gradientColors="var(--color-primary), var(--app-accent-2)"
+        textColor="var(--color-primary-foreground)"
         showButton={true}
         buttonText="Explore Features"
         buttonLink="#"
@@ -49,8 +48,7 @@ export const HeroDemo = () => {
       <Hero
         title="Left Aligned Content"
         subtitle="Perfect for creating a more personal and intimate feel with your audience."
-        backgroundColor="#2d3748"
-        textColor="#ffffff"
+        preset="minimal"
         showButton={true}
         buttonText="Contact Us"
         buttonLink="#"
@@ -69,8 +67,7 @@ export const HeroDemo = () => {
         title="Hero with Background Image"
         subtitle="Stunning background images with overlay effects for maximum visual impact."
         backgroundImage="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80"
-        backgroundOverlay="rgba(0, 0, 0, 0.5)"
-        textColor="#ffffff"
+        preset="dark-professional"
         showButton={true}
         buttonText="View Gallery"
         buttonLink="#"
@@ -91,8 +88,7 @@ export const HeroDemo = () => {
       <Hero
         title="Compact Hero Section"
         subtitle="Perfect for smaller spaces and quick messaging."
-        backgroundColor="#4a5568"
-        textColor="#ffffff"
+        preset="light-clean"
         showButton={true}
         buttonText="Learn More"
         buttonLink="#"

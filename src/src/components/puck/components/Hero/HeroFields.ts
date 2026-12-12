@@ -1,7 +1,7 @@
 export const HeroFields = {
   preset: {
     type: 'select' as const,
-    label: 'Preset Style',
+    label: 'Preset (theme-aware look)',
     options: [
       { label: 'Default', value: 'default' },
       { label: 'Modern Gradient', value: 'modern-gradient' },
@@ -21,23 +21,23 @@ export const HeroFields = {
   },
   backgroundColor: {
     type: 'text' as const,
-    label: 'Background Color (hex or CSS color)',
+    label: 'Background color (any CSS color; default follows the preset)',
   },
   backgroundImage: {
     type: 'text' as const,
-    label: 'Background Image URL',
+    label: 'Background image URL',
   },
   backgroundOverlay: {
     type: 'text' as const,
-    label: 'Background Overlay (rgba or hex)',
+    label: 'Overlay color over the image (any CSS color)',
   },
   textColor: {
     type: 'text' as const,
-    label: 'Text Color (hex or CSS color)',
+    label: 'Text color (any CSS color; default follows the preset)',
   },
   showButton: {
     type: 'select' as const,
-    label: 'Show Primary Button',
+    label: 'Show primary button',
     options: [
       { label: 'Yes', value: true },
       { label: 'No', value: false },
@@ -45,15 +45,15 @@ export const HeroFields = {
   },
   buttonText: {
     type: 'text' as const,
-    label: 'Primary Button Text',
+    label: 'Primary button text',
   },
   buttonLink: {
     type: 'text' as const,
-    label: 'Primary Button Link',
+    label: 'Primary button link',
   },
   buttonStyle: {
     type: 'select' as const,
-    label: 'Primary Button Style',
+    label: 'Primary button style',
     options: [
       { label: 'Primary', value: 'primary' },
       { label: 'Secondary', value: 'secondary' },
@@ -63,7 +63,7 @@ export const HeroFields = {
   },
   showSecondaryButton: {
     type: 'select' as const,
-    label: 'Show Secondary Button',
+    label: 'Show secondary button',
     options: [
       { label: 'Yes', value: true },
       { label: 'No', value: false },
@@ -71,15 +71,15 @@ export const HeroFields = {
   },
   secondaryButtonText: {
     type: 'text' as const,
-    label: 'Secondary Button Text',
+    label: 'Secondary button text',
   },
   secondaryButtonLink: {
     type: 'text' as const,
-    label: 'Secondary Button Link',
+    label: 'Secondary button link',
   },
   secondaryButtonStyle: {
     type: 'select' as const,
-    label: 'Secondary Button Style',
+    label: 'Secondary button style',
     options: [
       { label: 'Primary', value: 'primary' },
       { label: 'Secondary', value: 'secondary' },
@@ -89,7 +89,7 @@ export const HeroFields = {
   },
   alignment: {
     type: 'select' as const,
-    label: 'Content Alignment',
+    label: 'Content alignment',
     options: [
       { label: 'Left', value: 'left' },
       { label: 'Center', value: 'center' },
@@ -98,15 +98,15 @@ export const HeroFields = {
   },
   minHeight: {
     type: 'text' as const,
-    label: 'Minimum Height (CSS value)',
+    label: 'Minimum height (CSS length, e.g. 600px)',
   },
   padding: {
     type: 'text' as const,
-    label: 'Padding (CSS value)',
+    label: 'Padding (CSS value, e.g. 100px 24px)',
   },
   titleSize: {
     type: 'select' as const,
-    label: 'Title Size',
+    label: 'Title size',
     options: [
       { label: 'Small', value: 'small' },
       { label: 'Medium', value: 'medium' },
@@ -116,7 +116,7 @@ export const HeroFields = {
   },
   subtitleSize: {
     type: 'select' as const,
-    label: 'Subtitle Size',
+    label: 'Subtitle size',
     options: [
       { label: 'Small', value: 'small' },
       { label: 'Medium', value: 'medium' },
@@ -125,7 +125,7 @@ export const HeroFields = {
   },
   showGradient: {
     type: 'select' as const,
-    label: 'Show Gradient Background',
+    label: 'Gradient background',
     options: [
       { label: 'Yes', value: true },
       { label: 'No', value: false },
@@ -133,7 +133,7 @@ export const HeroFields = {
   },
   gradientDirection: {
     type: 'select' as const,
-    label: 'Gradient Direction',
+    label: 'Gradient direction',
     options: [
       { label: 'To Right', value: 'to-r' },
       { label: 'To Left', value: 'to-l' },
@@ -147,11 +147,11 @@ export const HeroFields = {
   },
   gradientColors: {
     type: 'text' as const,
-    label: 'Gradient Colors (comma-separated)',
+    label: 'Gradient colors (comma-separated; default follows the preset)',
   },
   animation: {
     type: 'select' as const,
-    label: 'Animation',
+    label: 'Entrance animation',
     options: [
       { label: 'None', value: 'none' },
       { label: 'Fade In', value: 'fade-in' },
@@ -161,7 +161,7 @@ export const HeroFields = {
   },
   borderRadius: {
     type: 'text' as const,
-    label: 'Border Radius (CSS value)',
+    label: 'Corner radius (CSS value)',
   },
   shadow: {
     type: 'select' as const,

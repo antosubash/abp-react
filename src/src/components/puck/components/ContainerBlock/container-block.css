@@ -1,0 +1,26 @@
+/* ContainerBlock: a box with a maximum width that holds other blocks. */
+
+.container-block {
+  inline-size: 100%;
+}
+
+.container-block--center {
+  text-align: center;
+}
+
+.container-block--right {
+  text-align: end;
+}
+
+/* Shadows from the theme, so they read in light and dark mode. */
+.container-block--shadow-small {
+  box-shadow: var(--shadow-sm);
+}
+
+.container-block--shadow-medium {
+  box-shadow: var(--app-shadow-card);
+}
+
+.container-block--shadow-large {
+  box-shadow: var(--app-shadow-card), var(--app-shadow-glow);
+}

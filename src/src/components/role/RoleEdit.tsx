@@ -1,13 +1,27 @@
+'use client'
 import { IdentityRoleUpdateDto, roleUpdate } from '@/client'
 import { USER_ROLE } from '@/lib/utils'
-import clsx from 'clsx'
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  Input,
+  Spinner,
+  toast,
+} from '@nuvui/react'
+import { Shield } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Button } from 'react-day-picker'
 import { useForm } from 'react-hook-form'
-import { Checkbox } from '../ui/checkbox'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog'
-import { Input } from '../ui/input'
-import { useToast } from '../ui/use-toast'
+import { RoleFlags } from './RoleFlags'
+import './role-dialogs.css'
 
 type RoleEditProps = {
   roleDto: IdentityRoleUpdateDto
@@ -16,10 +30,14 @@ type RoleEditProps = {
 }
 export const RoleEdit = ({ roleDto, roleId, onDismiss }: RoleEditProps) => {
   const [open, setOpen] = useState(false)
-  const { toast } = useToast()
-  const { handleSubmit, register } = useForm()
+  const {
+    handleSubmit,
+    register,
+    formState: { isSubmitting },
+  } = useForm()
   const [isDefault, setIsDefault] = useState(roleDto.isDefault)
   const [isPublic, setIsPublic] = useState(roleDto.isPublic)
+  const isAdminRole = roleDto.name.includes(USER_ROLE.ADMIN)
 
   const onSubmit = async (data: unknown) => {
     const role = data as IdentityRoleUpdateDto
@@ -30,18 +48,16 @@ export const RoleEdit = ({ roleDto, roleId, onDismiss }: RoleEditProps) => {
         body: { ...roleDto, ...role },
         path: { id: roleId },
       })
-      toast({
-        title: 'Success',
+      toast('Role updated', {
         description: 'Role Updated Successfully',
-        variant: 'default',
+        intent: 'success',
       })
-      setOpen(false)
+      onCloseEvent()
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
-          description: "Role update wasn&apos;t successfull.",
-          variant: 'destructive',
+        toast("Couldn't update the role", {
+          description: "Role update wasn't successful.",
+          intent: 'danger',
         })
       }
     }
@@ -59,57 +75,43 @@ export const RoleEdit = ({ roleDto, roleId, onDismiss }: RoleEditProps) => {
   return (
     <Dialog open={open} onOpenChange={onCloseEvent}>
       <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Update a Role: {roleDto.name}</DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <section className="flex flex-col space-y-5">
-            <Input
-              required
-              placeholder="Name"
-              disabled={roleDto.name.includes(USER_ROLE.ADMIN)}
-              defaultValue={roleDto.name ?? ''}
-              {...register('name')}
+        <form onSubmit={handleSubmit(onSubmit)} className="role-dialog__form">
+          <DialogHeader>
+            <DialogTitle className="role-dialog__title">
+              <span className="role-dialog__title-icon" aria-hidden="true">
+                <Shield size={18} />
+              </span>
+              <span className="truncate">Edit role “{roleDto.name}”</span>
+            </DialogTitle>
+            <DialogDescription>
+              Rename the role or change how it&apos;s handed out.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="form-grid form-grid--2">
+            <Field required disabled={isAdminRole} className="form-grid__full">
+              <FieldLabel>Role name</FieldLabel>
+              <FieldControl>
+                <Input autoComplete="off" defaultValue={roleDto.name ?? ''} {...register('name')} />
+              </FieldControl>
+              {isAdminRole && (
+                <FieldDescription>The admin role can&apos;t be renamed.</FieldDescription>
+              )}
+            </Field>
+            <RoleFlags
+              isDefault={isDefault}
+              isPublic={isPublic}
+              onDefaultChange={setIsDefault}
+              onPublicChange={setIsPublic}
             />
-            <div className={clsx('flex items-center space-x-2 pb-2')}>
-              <Checkbox
-                id="isDefault"
-                name="isDefault"
-                checked={isDefault}
-                onCheckedChange={(checked) => setIsDefault(!!checked.valueOf())}
-              />
-              <label
-                htmlFor="isDefault"
-                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-              >
-                Is Default
-              </label>
-            </div>
-            <div className={clsx('flex items-center space-x-2 pb-2')}>
-              <Checkbox
-                id="isPublic"
-                name="isPublic"
-                checked={isPublic}
-                onCheckedChange={(checked) => setIsPublic(!!checked.valueOf())}
-              />
-              <label
-                htmlFor="isPublic"
-                className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-              >
-                Is Public
-              </label>
-            </div>
-          </section>
-          <DialogFooter className="mt-5">
-            <Button
-              onClick={(e) => {
-                e.preventDefault()
-                onCloseEvent()
-              }}
-            >
+          </div>
+          <DialogFooter>
+            <Button intent="secondary" onClick={onCloseEvent}>
               Cancel
             </Button>
-            <Button type="submit">Save</Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting && <Spinner size="sm" label="Saving" />}
+              {isSubmitting ? 'Saving…' : 'Save role'}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>

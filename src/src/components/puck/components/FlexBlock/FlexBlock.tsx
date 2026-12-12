@@ -1,7 +1,8 @@
 'use client'
 
-import { ReactNode } from 'react'
+import type { CSSProperties } from 'react'
 import { FlexBlockProps } from './FlexBlockProps'
+import './flex-block.css'
 
 export const FlexBlock = ({
   items,
@@ -15,23 +16,24 @@ export const FlexBlock = ({
   minHeight = 'auto',
   width = '100%',
 }: FlexBlockProps) => {
+  // Every value here was chosen by an editor. The layout ones go in as
+  // variables, read both by the block and by the slot that holds its children.
   const flexStyle = {
-    display: 'flex',
-    flexDirection: direction,
-    justifyContent: justify,
-    alignItems: align,
-    flexWrap: wrap,
-    gap,
     padding,
     backgroundColor,
     minHeight,
     width,
-  }
+    '--flex-block-direction': direction,
+    '--flex-block-justify': justify,
+    '--flex-block-align': align,
+    '--flex-block-wrap': wrap,
+    '--flex-block-gap': gap,
+  } as CSSProperties
 
   const Items = items
   return (
-    <div style={flexStyle}>
-      {Items && <Items />}
+    <div className="flex-block" style={flexStyle}>
+      {Items && <Items className="flex-block__items" />}
     </div>
   )
-} 
+}

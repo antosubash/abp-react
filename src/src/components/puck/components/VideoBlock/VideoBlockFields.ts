@@ -1,11 +1,11 @@
 export const VideoBlockFields = {
   src: {
     type: 'text' as const,
-    label: 'Video URL or ID',
+    label: 'Video URL (file), or YouTube / Vimeo id or link',
   },
   type: {
     type: 'select' as const,
-    label: 'Video Type',
+    label: 'Source',
     options: [
       { label: 'Video File', value: 'video' },
       { label: 'YouTube', value: 'youtube' },
@@ -14,11 +14,11 @@ export const VideoBlockFields = {
   },
   width: {
     type: 'text' as const,
-    label: 'Width (CSS value)',
+    label: 'Width (CSS value, e.g. 100%)',
   },
   height: {
     type: 'text' as const,
-    label: 'Height (CSS value)',
+    label: 'Height (CSS value; 400px keeps a responsive 16:9 frame)',
   },
   alignment: {
     type: 'select' as const,
@@ -39,7 +39,7 @@ export const VideoBlockFields = {
   },
   controls: {
     type: 'radio' as const,
-    label: 'Show Controls',
+    label: 'Show controls',
     options: [
       { label: 'Yes', value: true },
       { label: 'No', value: false },
@@ -63,7 +63,7 @@ export const VideoBlockFields = {
   },
   poster: {
     type: 'text' as const,
-    label: 'Poster Image URL',
+    label: 'Poster image URL (video files)',
   },
   padding: {
     type: 'text' as const,

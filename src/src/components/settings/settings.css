@@ -1,0 +1,214 @@
+/* ---------------- Settings shell ---------------- */
+
+.settings-shell {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .settings-shell {
+    grid-template-columns: 16rem minmax(0, 1fr);
+    gap: calc(var(--spacing) * 8);
+  }
+  .settings-shell__nav {
+    position: sticky;
+    inset-block-start: calc(var(--spacing) * 20);
+  }
+}
+
+.settings-shell__list {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+@media (min-width: 64rem) {
+  .settings-shell__list {
+    flex-direction: column;
+    overflow: visible;
+  }
+}
+
+.settings-shell__link {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-block-size: var(--nuv-touch-size);
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  color: var(--color-muted-foreground);
+  text-decoration: none;
+  white-space: nowrap;
+  background: var(--color-surface);
+}
+
+@media (min-width: 64rem) {
+  .settings-shell__link {
+    border-color: transparent;
+    background: transparent;
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .settings-shell__link {
+    transition:
+      background-color var(--nuv-duration-base) var(--ease-out),
+      border-color var(--nuv-duration-base) var(--ease-out),
+      color var(--nuv-duration-base) var(--ease-out);
+  }
+}
+
+@media (hover: hover) {
+  .settings-shell__link:hover {
+    color: var(--color-foreground);
+    background: color-mix(in oklab, var(--color-primary) 6%, transparent);
+  }
+}
+
+.settings-shell__link[aria-current='page'] {
+  color: var(--color-foreground);
+  border-color: color-mix(in oklab, var(--color-primary) 30%, transparent);
+  background: color-mix(in oklab, var(--color-primary) 10%, var(--color-surface));
+  box-shadow: 0 10px 30px -18px var(--app-glow);
+}
+
+.settings-shell__link-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  flex: none;
+  border-radius: var(--radius-md);
+  color: var(--color-muted-foreground);
+  background: var(--color-muted);
+}
+
+.settings-shell__link[aria-current='page'] .settings-shell__link-icon {
+  color: var(--color-primary-foreground);
+  background: var(--app-gradient);
+}
+
+.settings-shell__link-text {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.settings-shell__link-label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.settings-shell__link-hint {
+  display: none;
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+}
+
+@media (min-width: 64rem) {
+  .settings-shell__link-hint {
+    display: block;
+  }
+}
+
+.settings-shell__panel {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  min-inline-size: 0;
+}
+
+/* ---------------- Section cards ---------------- */
+
+.settings-card__icon {
+  color: var(--color-primary);
+}
+
+.settings-card__section {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+.settings-card__section + .settings-card__section {
+  padding-block-start: calc(var(--spacing) * 6);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.settings-card__section-head {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.settings-card__section-title {
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0;
+}
+
+.settings-card__option {
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.settings-card__option:has([data-state='checked']) {
+  border-color: color-mix(in oklab, var(--color-primary) 40%, var(--color-border));
+  background: color-mix(in oklab, var(--color-primary) 5%, transparent);
+}
+
+.settings-card__skeleton-label {
+  inline-size: 30%;
+}
+
+.settings-card__skeleton-input {
+  block-size: 2.5rem;
+}
+
+/* ---------------- Feature management ---------------- */
+
+.feature-management__intro {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 4);
+}
+
+.feature-management__tile {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  flex: none;
+  border-radius: var(--radius-lg);
+  color: var(--color-primary);
+  background:
+    radial-gradient(circle at 30% 20%, color-mix(in oklab, var(--app-accent) 30%, transparent), transparent 60%),
+    color-mix(in oklab, var(--color-primary) 14%, var(--color-surface));
+  border: 1px solid color-mix(in oklab, var(--color-primary) 28%, transparent);
+}
+
+.feature-management__points {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: calc(var(--spacing) * 3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+.feature-management__points li {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+.feature-management__points svg {
+  flex: none;
+  color: var(--color-success);
+}

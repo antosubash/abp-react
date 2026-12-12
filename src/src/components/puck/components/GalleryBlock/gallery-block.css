@@ -1,0 +1,365 @@
+/*
+ * GalleryBlock: pictures in a grid, masonry, a sliding row, a slideshow or
+ * a list, with a lightbox to see one larger.
+ *
+ * The editor's gap and column counts arrive as inline variables.
+ */
+
+.gallery-block {
+  inline-size: 100%;
+  --gallery-block-columns: var(--gallery-block-columns-mobile, 1);
+}
+
+@media (min-width: 48rem) {
+  .gallery-block {
+    --gallery-block-columns: var(--gallery-block-columns-tablet, 2);
+  }
+}
+
+@media (min-width: 64rem) {
+  .gallery-block {
+    --gallery-block-columns: var(--gallery-block-columns-desktop, 3);
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Layouts                                                          */
+/* ---------------------------------------------------------------- */
+
+.gallery-block__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--gallery-block-columns), minmax(0, 1fr));
+  gap: var(--gallery-block-gap, calc(var(--spacing) * 4));
+  align-items: start;
+}
+
+.gallery-block__masonry {
+  column-count: var(--gallery-block-columns);
+  column-gap: var(--gallery-block-gap, calc(var(--spacing) * 4));
+}
+
+.gallery-block__masonry-item {
+  break-inside: avoid;
+  margin-block-end: var(--gallery-block-gap, calc(var(--spacing) * 4));
+}
+
+/* A sliding row: most of one picture on a phone, two or three on wider screens. */
+.gallery-block__carousel {
+  --nuv-carousel-gap: var(--gallery-block-gap, calc(var(--spacing) * 4));
+  --nuv-carousel-slide-size: 85%;
+}
+
+@media (min-width: 48rem) {
+  .gallery-block__carousel {
+    --nuv-carousel-slide-size: 45%;
+  }
+}
+
+@media (min-width: 64rem) {
+  .gallery-block__carousel {
+    --nuv-carousel-slide-size: 31%;
+  }
+}
+
+.gallery-block__slideshow {
+  --nuv-carousel-gap: var(--gallery-block-gap, calc(var(--spacing) * 4));
+}
+
+.gallery-block__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+}
+
+.gallery-block__arrows {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+}
+
+.gallery-block--carousel .gallery-block__dots {
+  justify-content: flex-start;
+}
+
+.gallery-block__list {
+  display: grid;
+  gap: var(--gallery-block-gap, calc(var(--spacing) * 4));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gallery-block__row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  padding: calc(var(--spacing) * 3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--app-shadow-card);
+}
+
+.gallery-block__thumb {
+  flex: none;
+  inline-size: 6rem;
+}
+
+@media (min-width: 40rem) {
+  .gallery-block__thumb {
+    inline-size: 8rem;
+  }
+}
+
+.gallery-block__row-text {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  min-inline-size: 0;
+}
+
+.gallery-block__row-caption {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+  color: var(--color-foreground);
+}
+
+.gallery-block__row-alt {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+/* ---------------------------------------------------------------- */
+/* One picture                                                      */
+/* ---------------------------------------------------------------- */
+
+.gallery-item {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.gallery-item__frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--gallery-item-radius, var(--radius-lg));
+  background: var(--color-muted);
+  isolation: isolate;
+}
+
+.gallery-item--shadow .gallery-item__frame {
+  box-shadow: var(--app-shadow-card);
+}
+
+.gallery-item__image {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  object-fit: cover;
+  opacity: 0;
+}
+
+.gallery-item__image--loaded {
+  opacity: 1;
+}
+
+.gallery-item__skeleton {
+  position: absolute;
+  inset: 0;
+}
+
+/* The button that opens the lightbox covers the whole picture. */
+.gallery-item__button {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.gallery-item__button:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: -2px;
+}
+
+.gallery-item__overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  color: var(--color-white);
+  background: color-mix(in oklab, var(--color-black) 38%, transparent);
+  opacity: 0;
+}
+
+.gallery-item__overlay-label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.02em;
+}
+
+.gallery-item:hover .gallery-item__overlay,
+.gallery-item:has(.gallery-item__button:focus-visible) .gallery-item__overlay {
+  opacity: 1;
+}
+
+.gallery-item__caption {
+  padding-inline: calc(var(--spacing) * 0.5);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+  color: var(--color-muted-foreground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-item__image {
+    transition:
+      opacity var(--nuv-duration-slow) var(--ease-out),
+      transform 0.5s var(--ease-out);
+  }
+
+  .gallery-item__overlay {
+    transition: opacity var(--nuv-duration-slow) var(--ease-out);
+  }
+
+  .gallery-item--shadow .gallery-item__frame {
+    transition: box-shadow var(--nuv-duration-slow) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .gallery-item--zoom:hover .gallery-item__image {
+      transform: scale(1.05);
+    }
+
+    .gallery-item--shadow:hover .gallery-item__frame {
+      box-shadow: var(--app-shadow-card), var(--app-shadow-glow);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Lightbox                                                         */
+/* ---------------------------------------------------------------- */
+
+.gallery-lightbox {
+  --nuv-dialog-width: 72rem;
+}
+
+.gallery-lightbox__title {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+.gallery-lightbox__body {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+.gallery-lightbox__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-block-size: 12rem;
+  border-radius: var(--radius-lg);
+  background: var(--app-code-bg);
+  overflow: hidden;
+}
+
+.gallery-lightbox__image {
+  display: block;
+  inline-size: auto;
+  max-inline-size: 100%;
+  block-size: auto;
+  max-block-size: 70dvh;
+  object-fit: contain;
+  opacity: 0;
+}
+
+.gallery-lightbox__image--loaded {
+  opacity: 1;
+}
+
+.gallery-lightbox__spinner {
+  position: absolute;
+}
+
+.gallery-lightbox__nav {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  --nuv-button-radius: var(--radius-full);
+  --nuv-button-padding-inline: 0px;
+  --nuv-button-bg: var(--app-glass);
+  box-shadow: var(--app-shadow-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.gallery-lightbox__nav--previous {
+  inset-inline-start: calc(var(--spacing) * 3);
+}
+
+.gallery-lightbox__nav--next {
+  inset-inline-end: calc(var(--spacing) * 3);
+}
+
+.gallery-lightbox__thumbnails {
+  display: flex;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 1);
+  overflow-x: auto;
+}
+
+.gallery-lightbox__thumbnail {
+  flex: none;
+  inline-size: 4rem;
+  block-size: 4rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-muted);
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.gallery-lightbox__thumbnail img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.gallery-lightbox__thumbnail:hover,
+.gallery-lightbox__thumbnail[aria-current='true'] {
+  opacity: 1;
+}
+
+/* The picture in view has a ring as well as full strength. */
+.gallery-lightbox__thumbnail[aria-current='true'] {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.gallery-lightbox__thumbnail:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .gallery-lightbox__image {
+    transition: opacity var(--nuv-duration-slow) var(--ease-out);
+  }
+
+  .gallery-lightbox__thumbnail {
+    transition: opacity var(--nuv-duration-base) var(--ease-out);
+  }
+}

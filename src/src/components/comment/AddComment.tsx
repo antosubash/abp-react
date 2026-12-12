@@ -1,13 +1,25 @@
 'use client'
 import { CreateCommentInput, commentPublicCreate } from '@/client'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
 import { QueryNames } from '@/lib/hooks/QueryConstants'
+import { useCurrentUser } from '@/lib/hooks/useCurrentUser'
+import {
+  Avatar,
+  AvatarFallback,
+  Button,
+  Card,
+  CardContent,
+  Field,
+  FieldControl,
+  FieldLabel,
+  Spinner,
+  Textarea,
+  toast,
+} from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { MessageCircle, Send, X } from 'lucide-react'
+import { Send } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
+import './comment.css'
 
 export type AddCommentProps = {
   entityType: string
@@ -17,12 +29,16 @@ export type AddCommentProps = {
 export const AddComment = ({ entityType, entityId }: AddCommentProps) => {
   const [isExpanded, setIsExpanded] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const { toast } = useToast()
   const queryClient = useQueryClient()
-  const { handleSubmit, register, reset, watch, setValue } = useForm()
+  const currentUser = useCurrentUser()
+  const { handleSubmit, register, reset, watch } = useForm()
 
   const commentText = watch('text', '')
   const hasText = commentText.trim().length > 0
+
+  const initials =
+    ((currentUser?.name?.[0] ?? '') + (currentUser?.surName?.[0] ?? '')).toUpperCase() ||
+    (currentUser?.userName?.[0] ?? 'Y').toUpperCase()
 
   const onSubmit = async (data: any) => {
     if (!hasText) return
@@ -39,16 +55,14 @@ export const AddComment = ({ entityType, entityId }: AddCommentProps) => {
         body: comment,
       })
       if (result.error) {
-        toast({
-          title: 'Failed',
-          description: "Comment creation wasn&apos;t successful.",
-          variant: 'destructive',
+        toast('Comment not posted', {
+          description: "Your comment wasn't posted. Please try again.",
+          intent: 'danger',
         })
       } else {
-        toast({
-          title: 'Success',
-          description: 'Comment Created Successfully',
-          variant: 'default',
+        toast('Comment posted', {
+          description: 'Thanks for joining the conversation.',
+          intent: 'success',
         })
         queryClient.invalidateQueries({
           queryKey: [QueryNames.GetPublicComments, entityType, entityId],
@@ -58,7 +72,7 @@ export const AddComment = ({ entityType, entityId }: AddCommentProps) => {
       }
     } catch (err: unknown) {
       console.error('Comment creation error:', err)
-      let errorMessage = "Comment creation wasn&apos;t successful."
+      let errorMessage = "Your comment wasn't posted."
 
       if (err instanceof Error) {
         if (err.message.includes('network') || err.message.includes('fetch')) {
@@ -75,10 +89,9 @@ export const AddComment = ({ entityType, entityId }: AddCommentProps) => {
         }
       }
 
-      toast({
-        title: 'Failed',
+      toast('Comment not posted', {
         description: errorMessage,
-        variant: 'destructive',
+        intent: 'danger',
       })
     } finally {
       setIsSubmitting(false)
@@ -95,76 +108,52 @@ export const AddComment = ({ entityType, entityId }: AddCommentProps) => {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center gap-2">
-        <MessageCircle className="w-5 h-5 text-muted-foreground" />
-        <h3 className="text-lg font-semibold">Add a Comment</h3>
-      </div>
+    <Card>
+      <CardContent>
+        <form onSubmit={handleSubmit(onSubmit)} className="comment-composer__form">
+          <Avatar size="sm" className="comment-composer__avatar">
+            <AvatarFallback aria-hidden="true">{initials}</AvatarFallback>
+          </Avatar>
+          <div className="comment-composer__main">
+            <Field>
+              <FieldLabel>Add a comment</FieldLabel>
+              <FieldControl>
+                <Textarea
+                  {...register('text', { required: true })}
+                  placeholder="Share your thoughts…"
+                  rows={isExpanded ? 4 : 2}
+                  onFocus={handleFocus}
+                  disabled={isSubmitting}
+                />
+              </FieldControl>
+            </Field>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
-        <div className="relative">
-          <Textarea
-            {...register('text', { required: true })}
-            placeholder="Share your thoughts..."
-            rows={isExpanded ? 4 : 2}
-            className="resize-none transition-all duration-200 focus:ring-2 focus:ring-primary/20"
-            onFocus={handleFocus}
-            disabled={isSubmitting}
-          />
-
-          {isExpanded && (
-            <div className="absolute top-2 right-2">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleCancel}
-                disabled={isSubmitting}
-                className="h-6 w-6 p-0"
-              >
-                <X className="w-3 h-3" />
-              </Button>
-            </div>
-          )}
-        </div>
-
-        {isExpanded && (
-          <div className="flex items-center justify-between">
-            <div className="text-xs text-muted-foreground">
-              {commentText.length}/1000 characters
-            </div>
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleCancel}
-                disabled={isSubmitting}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                size="sm"
-                disabled={!hasText || isSubmitting}
-                className="min-w-[100px]"
-              >
-                {isSubmitting ? (
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
-                    Posting...
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <Send className="w-3 h-3" />
-                    Post Comment
-                  </div>
-                )}
-              </Button>
-            </div>
+            {isExpanded && (
+              <div className="comment-composer__footer">
+                <p className="comment-composer__count">{commentText.length}/1000 characters</p>
+                <div className="cluster">
+                  <Button
+                    intent="ghost"
+                    size="sm"
+                    onClick={handleCancel}
+                    disabled={isSubmitting}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" size="sm" disabled={!hasText || isSubmitting}>
+                    {isSubmitting ? (
+                      <Spinner size="sm" label="Posting comment" />
+                    ) : (
+                      <Send size={14} aria-hidden />
+                    )}
+                    {isSubmitting ? 'Posting…' : 'Post comment'}
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
-        )}
-      </form>
-    </div>
+        </form>
+      </CardContent>
+    </Card>
   )
 }

@@ -88,7 +88,7 @@ export const CarouselBlockFields = {
   },
   pauseOnHover: {
     type: 'select' as const,
-    label: 'Pause on Hover',
+    label: 'Pause on Hover (always on)',
     options: [
       { label: 'Yes', value: true },
       { label: 'No', value: false },
@@ -112,7 +112,7 @@ export const CarouselBlockFields = {
   },
   borderRadius: {
     type: 'text' as const,
-    label: 'Border Radius (CSS value)',
+    label: 'Corner Radius (CSS value; 8px follows the theme)',
   },
   shadow: {
     type: 'select' as const,
@@ -124,7 +124,7 @@ export const CarouselBlockFields = {
   },
   arrowColor: {
     type: 'text' as const,
-    label: 'Arrow Color (hex)',
+    label: 'Arrow Color (any CSS color; #ffffff uses the theme)',
   },
   arrowBackgroundColor: {
     type: 'text' as const,

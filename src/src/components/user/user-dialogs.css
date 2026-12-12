@@ -1,0 +1,69 @@
+/* Shared by the user dialogs: create, edit and roles. */
+
+.user-dialog__options {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+@media (min-width: 40rem) {
+  .user-dialog__options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.user-dialog__legend {
+  grid-column: 1 / -1;
+  margin-block-end: calc(var(--spacing) * 1);
+  padding: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.user-dialog__title {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-inline-size: 0;
+}
+
+.user-dialog__tabs {
+  --nuv-tabs-gap: calc(var(--spacing) * 5);
+}
+
+.user-dialog__panel {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+}
+
+.user-dialog__role-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+}
+
+.user-dialog__role-card {
+  min-inline-size: 0;
+}
+
+.user-dialog__role-head {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2.5);
+}
+
+.user-dialog__role-skeleton {
+  block-size: 4.5rem;
+  border-radius: var(--radius-lg);
+}
+
+.user-dialog__footer {
+  margin-block-start: calc(var(--spacing) * 1);
+}

@@ -51,7 +51,7 @@ export const HeadingBlockFields = {
   },
   color: {
     type: 'text' as const,
-    label: 'Text Color (hex or CSS color)',
+    label: 'Text Color (any CSS color; #1f2937 follows the theme)',
   },
   margin: {
     type: 'text' as const,

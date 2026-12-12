@@ -1,11 +1,14 @@
 import type { Preview } from '@storybook/nextjs-vite'
+import '@nuvui/react/styles.css'
+import '@nuvui/table/styles.css'
+import '@nuvui/backgrounds/styles.css'
 import '../src/app/globals.css'
+import './preview.css'
+
+type Theme = 'light' | 'dark'
 
 const preview: Preview = {
   parameters: {
-    // Removed deprecated addon configurations
-    // Controls are now built into Storybook 9
-    // Viewport, backgrounds, measure, and outline addons are deprecated
     a11y: {
       config: {
         rules: [
@@ -36,16 +39,32 @@ const preview: Preview = {
   },
   globalTypes: {
     theme: {
-      description: 'Global theme for components',
-      defaultValue: 'light',
+      description: 'Light or dark theme (sets data-theme on <html>, as the app does)',
       toolbar: {
         title: 'Theme',
         icon: 'circlehollow',
-        items: ['light', 'dark'],
+        items: [
+          { value: 'light', title: 'Light', icon: 'sun' },
+          { value: 'dark', title: 'Dark', icon: 'moon' },
+        ],
         dynamicTitle: true,
       },
     },
   },
+  initialGlobals: {
+    theme: 'light',
+  },
+  decorators: [
+    // nuvui and the app's tokens switch on data-theme on <html>: there's no provider.
+    (Story, context) => {
+      const theme: Theme = context.globals.theme === 'dark' ? 'dark' : 'light'
+      if (typeof document !== 'undefined') {
+        document.documentElement.setAttribute('data-theme', theme)
+        document.documentElement.style.colorScheme = theme
+      }
+      return Story()
+    },
+  ],
 }
 
 export default preview

@@ -5,7 +5,7 @@ export const ImageBlockFields = {
   },
   alt: {
     type: 'text' as const,
-    label: 'Alt Text',
+    label: 'Alt text (what the picture shows)',
   },
   width: {
     type: 'number' as const,
@@ -13,7 +13,7 @@ export const ImageBlockFields = {
   },
   height: {
     type: 'number' as const,
-    label: 'Height (px)',
+    label: 'Height (px, sets the shape with the width)',
   },
   alignment: {
     type: 'select' as const,
@@ -26,7 +26,7 @@ export const ImageBlockFields = {
   },
   rounded: {
     type: 'select' as const,
-    label: 'Rounded Corners',
+    label: 'Rounded corners',
     options: [
       { label: 'Yes', value: true },
       { label: 'No', value: false },
@@ -42,7 +42,7 @@ export const ImageBlockFields = {
   },
   maxWidth: {
     type: 'text' as const,
-    label: 'Max Width (CSS value)',
+    label: 'Max width (CSS value, e.g. 100%)',
   },
   padding: {
     type: 'text' as const,

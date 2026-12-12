@@ -11,12 +11,21 @@ import { VoloCmsKitContentsPageDto } from '@/client'
 import { PageComments } from '@/components/comment/PageComments'
 import { htmlToPuckData, isPuckData } from '@/components/puck'
 import { config } from '@/components/puck/config'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Render } from '@measured/puck'
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Button,
+  Empty,
+  EmptyActions,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from '@nuvui/react'
 import { AlertTriangle, FileText, RefreshCw } from 'lucide-react'
 import React, { useEffect, useState } from 'react'
+import './page-view.css'
 
 export type PageViewProps = {
   page: VoloCmsKitContentsPageDto
@@ -186,42 +195,36 @@ export const PageView = ({ page }: PageViewProps) => {
   }, [page.id])
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="page-view">
       {/* Error Alerts */}
       {(styleError || scriptError || contentError) && (
-        <div className="container mx-auto px-4 py-4 space-y-2">
+        <div className="page-view__alerts">
           {styleError && (
-            <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertDescription>
-                <strong>Style Error:</strong> {styleError}
-              </AlertDescription>
+            <Alert intent="danger">
+              <AlertTitle>Style error</AlertTitle>
+              <AlertDescription>{styleError}</AlertDescription>
             </Alert>
           )}
           {scriptError && (
-            <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertDescription>
-                <strong>Script Error:</strong> {scriptError}
-              </AlertDescription>
+            <Alert intent="warning">
+              <AlertTitle>Script error</AlertTitle>
+              <AlertDescription>{scriptError}</AlertDescription>
             </Alert>
           )}
           {contentError && (
-            <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
-              <AlertDescription>
-                <strong>Content Error:</strong> {contentError}
-              </AlertDescription>
+            <Alert intent="danger">
+              <AlertTitle>Content error</AlertTitle>
+              <AlertDescription>{contentError}</AlertDescription>
             </Alert>
           )}
         </div>
       )}
 
       {/* Main Content - Full Page */}
-      <div className="w-full">
+      <div className="page-view__body">
         {/* Render Puck Content */}
         {puckData ? (
-          <div>
+          <div className="page-view__content">
             {/* Try to render with Puck */}
             <ErrorBoundary onError={handleRenderError}>
               <Render config={config} data={puckData as any} />
@@ -229,39 +232,35 @@ export const PageView = ({ page }: PageViewProps) => {
           </div>
         ) : (
           // Fallback for empty content or rendering errors
-          <div className="flex items-center justify-center min-h-screen">
-            <Card className="w-full max-w-md">
-              <CardHeader className="text-center">
-                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
-                  <FileText className="h-6 w-6 text-gray-600" />
-                </div>
-                <CardTitle>{page.title}</CardTitle>
-                <CardDescription>
-                  {contentError || renderError || "This page doesn&apos;t have any content yet."}
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="text-center">
-                <Button
-                  variant="outline"
-                  onClick={() => window.location.reload()}
-                  className="mx-auto"
-                >
-                  <RefreshCw className="mr-2 h-4 w-4" />
+          <div className="page-view__fallback">
+            <Empty className="page-view__empty">
+              <EmptyMedia>
+                <FileText size={22} aria-hidden />
+              </EmptyMedia>
+              <EmptyTitle asChild>
+                <h1>{page.title}</h1>
+              </EmptyTitle>
+              <EmptyDescription>
+                {contentError || renderError || "This page doesn't have any content yet."}
+              </EmptyDescription>
+              <EmptyActions>
+                <Button intent="secondary" onClick={() => window.location.reload()}>
+                  <RefreshCw size={16} aria-hidden />
                   Reload Page
                 </Button>
-              </CardContent>
-            </Card>
+              </EmptyActions>
+            </Empty>
           </div>
         )}
 
         {/* Comments Section - Full Width */}
-        <div className="w-full bg-background">
-          <div className="container mx-auto px-4 py-8">
+        <section className="page-view__comments" aria-label="Comments">
+          <div className="page-view__comments-inner">
             <ErrorBoundary onError={(error) => console.error('Comments error:', error)}>
               <PageComments pageId={page.id!} pageTitle={page.title!} />
             </ErrorBoundary>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   )
@@ -297,26 +296,23 @@ class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex items-center justify-center p-8">
-          <Card className="w-full max-w-md">
-            <CardHeader className="text-center">
-              <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-                <AlertTriangle className="h-6 w-6 text-red-600" />
-              </div>
-              <CardTitle>Rendering Error</CardTitle>
-              <CardDescription>There was an error rendering this content.</CardDescription>
-            </CardHeader>
-            <CardContent className="text-center">
+        <div className="page-view__boundary">
+          <Empty className="page-view__empty">
+            <EmptyMedia>
+              <AlertTriangle size={22} aria-hidden className="page-view__danger" />
+            </EmptyMedia>
+            <EmptyTitle>Rendering Error</EmptyTitle>
+            <EmptyDescription>There was an error rendering this content.</EmptyDescription>
+            <EmptyActions>
               <Button
-                variant="outline"
+                intent="secondary"
                 onClick={() => this.setState({ hasError: false, error: undefined })}
-                className="mx-auto"
               >
-                <RefreshCw className="mr-2 h-4 w-4" />
+                <RefreshCw size={16} aria-hidden />
                 Try Again
               </Button>
-            </CardContent>
-          </Card>
+            </EmptyActions>
+          </Empty>
         </div>
       )
     }

@@ -1,0 +1,68 @@
+/*
+ * Puck Table block, on the nuvui Table. Colors an editor typed are passed to
+ * the table's own --nuv-table-* variables inline; everything else follows the theme.
+ */
+
+.puck-table {
+  padding: calc(var(--spacing) * 4);
+}
+
+.puck-table__container {
+  --nuv-table-container-radius: var(--radius-xl);
+  --nuv-table-header-fg: var(--color-foreground);
+  inline-size: 100%;
+  max-inline-size: var(--puck-table-width, 100%);
+  margin-inline: auto;
+  box-shadow: var(--app-shadow-card);
+}
+
+/* Styles. Bordered adds lines between columns, which the table has no variable for. */
+.puck-table--bordered :where(th, td) + :where(th, td) {
+  border-inline-start: 1px solid var(--nuv-table-border, var(--color-border));
+}
+
+.puck-table--minimal {
+  --nuv-table-container-border-width: 0;
+  --nuv-table-header-bg: transparent;
+  --nuv-table-bg: transparent;
+  --nuv-table-row-hover-bg: color-mix(in oklab, var(--color-muted) 60%, transparent);
+  box-shadow: none;
+}
+
+/* Widths */
+.puck-table--width-sm {
+  --puck-table-width: 24rem;
+}
+.puck-table--width-md {
+  --puck-table-width: 28rem;
+}
+.puck-table--width-lg {
+  --puck-table-width: 32rem;
+}
+.puck-table--width-xl {
+  --puck-table-width: 36rem;
+}
+
+/* Text sizes */
+.puck-table--size-sm {
+  --nuv-table-font-size: var(--text-xs);
+}
+.puck-table--size-base {
+  --nuv-table-font-size: var(--text-sm);
+}
+.puck-table--size-lg {
+  --nuv-table-font-size: var(--text-base);
+}
+
+/* Nothing to show yet. */
+.puck-table__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 6);
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+}

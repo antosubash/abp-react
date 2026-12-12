@@ -1,11 +1,4 @@
-'use client'
-import { Toaster } from '@/components/ui/toaster'
-
+// The root layout already renders nuvui's <Toaster />, so this layout only passes through.
 export default function CmsLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="min-h-screen bg-background">
-      <Toaster />
-      {children}
-    </div>
-  )
+  return <>{children}</>
 }

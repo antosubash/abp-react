@@ -1,0 +1,21 @@
+/* Layout for the ButtonBlock stories only. */
+
+.button-block-story {
+  inline-size: 100%;
+  max-inline-size: 28rem;
+}
+
+.button-block-story__label {
+  margin-block-end: calc(var(--spacing) * 2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-muted-foreground);
+  letter-spacing: 0;
+}
+
+.button-block-story__frame {
+  padding: calc(var(--spacing) * 4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}

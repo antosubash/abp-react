@@ -1,21 +1,29 @@
 'use client'
 import { pageAdminUpdate, UpdatePageInputDto, VoloCmsKitAdminPagesPageDto } from '@/client'
-import { Button } from '@/components/ui/button'
+import { QueryNames } from '@/lib/hooks/QueryConstants'
 import {
+  Button,
   Dialog,
+  DialogBody,
+  DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { useToast } from '@/components/ui/use-toast'
-import { QueryNames } from '@/lib/hooks/QueryConstants'
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Input,
+  Textarea,
+  toast,
+} from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
+import './page-admin.css'
 
 export type PageEditProps = {
   pageId: string
@@ -24,7 +32,6 @@ export type PageEditProps = {
 }
 
 export const PageEdit = ({ pageId, pageDto, onDismiss }: PageEditProps) => {
-  const { toast } = useToast()
   const queryClient = useQueryClient()
   const {
     handleSubmit,
@@ -53,19 +60,14 @@ export const PageEdit = ({ pageId, pageDto, onDismiss }: PageEditProps) => {
         path: { id: pageId },
         body: data,
       })
-      toast({
-        title: 'Success',
-        description: 'Page Updated Successfully',
-        variant: 'default',
-      })
+      toast('Page updated', { description: 'Page Updated Successfully', intent: 'success' })
       queryClient.invalidateQueries({ queryKey: [QueryNames.GetPages] })
       onDismiss?.()
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
-          description: "Page update wasn&apos;t successful.",
-          variant: 'destructive',
+        toast('Failed', {
+          description: "Page update wasn't successful.",
+          intent: 'danger',
         })
       }
     }
@@ -73,80 +75,85 @@ export const PageEdit = ({ pageId, pageDto, onDismiss }: PageEditProps) => {
 
   return (
     <Dialog open={true} onOpenChange={() => onDismiss?.()}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent size="lg">
         <DialogHeader>
           <DialogTitle>Edit Page</DialogTitle>
+          <DialogDescription>
+            Editing <strong>{pageDto?.title || 'this page'}</strong>
+          </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <section className="flex w-full flex-col space-y-5">
-            <div className="space-y-2">
-              <Label htmlFor="title">Title</Label>
-              <Input
-                id="title"
-                required
-                {...register('title', { required: 'Title is required' })}
-                placeholder="Page title"
-              />
-              {errors.title && <p className="text-sm text-red-500">{errors.title.message}</p>}
-            </div>
+        <DialogBody>
+          <form
+            id="page-edit-form"
+            noValidate
+            className="form-grid form-grid--2"
+            onSubmit={handleSubmit(onSubmit)}
+          >
+            <Field required>
+              <FieldLabel>Title</FieldLabel>
+              <FieldControl>
+                <Input
+                  {...register('title', { required: 'Title is required' })}
+                  placeholder="Page title"
+                />
+              </FieldControl>
+              <FieldError>{errors.title?.message}</FieldError>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="slug">Slug</Label>
-              <Input
-                id="slug"
-                required
-                {...register('slug', { required: 'Slug is required' })}
-                placeholder="page-slug"
-              />
-              {errors.slug && <p className="text-sm text-red-500">{errors.slug.message}</p>}
-            </div>
+            <Field required className="page-admin__code">
+              <FieldLabel>Slug</FieldLabel>
+              <FieldControl>
+                <Input
+                  {...register('slug', { required: 'Slug is required' })}
+                  placeholder="page-slug"
+                />
+              </FieldControl>
+              <FieldError>{errors.slug?.message}</FieldError>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="layoutName">Layout Name</Label>
-              <Input
-                id="layoutName"
-                {...register('layoutName')}
-                placeholder="Layout name (optional)"
-              />
-            </div>
+            <Field className="form-grid__full">
+              <FieldLabel>Layout Name</FieldLabel>
+              <FieldControl>
+                <Input {...register('layoutName')} placeholder="Layout name (optional)" />
+              </FieldControl>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="content">Content</Label>
-              <Textarea
-                id="content"
-                {...register('content')}
-                placeholder="Page content (HTML)"
-                rows={8}
-              />
-            </div>
+            <Field className="form-grid__full page-admin__code">
+              <FieldLabel>Content</FieldLabel>
+              <FieldControl>
+                <Textarea {...register('content')} placeholder="Page content (HTML)" rows={8} />
+              </FieldControl>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="script">Script</Label>
-              <Textarea
-                id="script"
-                {...register('script')}
-                placeholder="JavaScript code (optional)"
-                rows={4}
-              />
-            </div>
+            <Field className="page-admin__code">
+              <FieldLabel>Script</FieldLabel>
+              <FieldControl>
+                <Textarea
+                  {...register('script')}
+                  placeholder="JavaScript code (optional)"
+                  rows={4}
+                />
+              </FieldControl>
+              <FieldDescription>Optional custom JavaScript.</FieldDescription>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="style">Style</Label>
-              <Textarea
-                id="style"
-                {...register('style')}
-                placeholder="CSS styles (optional)"
-                rows={4}
-              />
-            </div>
-          </section>
-          <DialogFooter className="mt-5">
-            <Button type="button" variant="outline" onClick={() => onDismiss?.()}>
-              Cancel
-            </Button>
-            <Button type="submit">Save</Button>
-          </DialogFooter>
-        </form>
+            <Field className="page-admin__code">
+              <FieldLabel>Style</FieldLabel>
+              <FieldControl>
+                <Textarea {...register('style')} placeholder="CSS styles (optional)" rows={4} />
+              </FieldControl>
+              <FieldDescription>Applied on this page only.</FieldDescription>
+            </Field>
+          </form>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button intent="secondary">Cancel</Button>
+          </DialogClose>
+          <Button type="submit" form="page-edit-form">
+            Save
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

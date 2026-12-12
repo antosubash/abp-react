@@ -1,0 +1,46 @@
+/* Puck Image block. Padding, width and max width come from the editor as inline values. */
+
+.puck-image {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+}
+
+.puck-image--align-left {
+  justify-content: flex-start;
+}
+
+.puck-image--align-right {
+  justify-content: flex-end;
+}
+
+.puck-image__frame {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.puck-image--rounded .puck-image__ratio {
+  --nuv-aspect-ratio-radius: var(--radius-xl);
+}
+
+.puck-image--shadow .puck-image__frame {
+  border-radius: var(--radius-xl);
+  box-shadow: var(--app-shadow-card), var(--shadow-lg);
+}
+
+.puck-image--shadow:not(.puck-image--rounded) .puck-image__frame {
+  border-radius: 0;
+}
+
+.puck-image__placeholder {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--spacing) * 2);
+  color: var(--color-muted-foreground);
+  background:
+    radial-gradient(circle at 30% 20%, color-mix(in oklab, var(--color-primary) 12%, transparent), transparent 60%),
+    var(--color-muted);
+  border: 1px dashed var(--color-border-strong);
+}

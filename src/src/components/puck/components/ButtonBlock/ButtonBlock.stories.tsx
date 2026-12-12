@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { action } from 'storybook/actions'
 import { ButtonBlock } from './ButtonBlock'
+import './button-block-stories.css'
 
 const meta: Meta<typeof ButtonBlock> = {
   title: 'Puck/ButtonBlock',
@@ -74,21 +75,21 @@ export const Default: Story = {
 // All variants
 export const Variants: Story = {
   render: () => (
-    <div className="space-y-4">
+    <div className="stack">
       <div>
-        <h3 className="text-sm font-medium mb-2">Primary</h3>
+        <h3 className="button-block-story__label">Primary</h3>
         <ButtonBlock text="Primary Button" variant="primary" />
       </div>
       <div>
-        <h3 className="text-sm font-medium mb-2">Secondary</h3>
+        <h3 className="button-block-story__label">Secondary</h3>
         <ButtonBlock text="Secondary Button" variant="secondary" />
       </div>
       <div>
-        <h3 className="text-sm font-medium mb-2">Outline</h3>
+        <h3 className="button-block-story__label">Outline</h3>
         <ButtonBlock text="Outline Button" variant="outline" />
       </div>
       <div>
-        <h3 className="text-sm font-medium mb-2">Ghost</h3>
+        <h3 className="button-block-story__label">Ghost</h3>
         <ButtonBlock text="Ghost Button" variant="ghost" />
       </div>
     </div>
@@ -105,17 +106,17 @@ export const Variants: Story = {
 // All sizes
 export const Sizes: Story = {
   render: () => (
-    <div className="space-y-4">
+    <div className="stack">
       <div>
-        <h3 className="text-sm font-medium mb-2">Small</h3>
+        <h3 className="button-block-story__label">Small</h3>
         <ButtonBlock text="Small Button" size="small" />
       </div>
       <div>
-        <h3 className="text-sm font-medium mb-2">Medium</h3>
+        <h3 className="button-block-story__label">Medium</h3>
         <ButtonBlock text="Medium Button" size="medium" />
       </div>
       <div>
-        <h3 className="text-sm font-medium mb-2">Large</h3>
+        <h3 className="button-block-story__label">Large</h3>
         <ButtonBlock text="Large Button" size="large" />
       </div>
     </div>
@@ -132,22 +133,22 @@ export const Sizes: Story = {
 // Alignments
 export const Alignments: Story = {
   render: () => (
-    <div className="space-y-8 w-full max-w-md">
+    <div className="stack stack--xl button-block-story">
       <div>
-        <h3 className="text-sm font-medium mb-2">Left Aligned</h3>
-        <div className="border border-gray-200 p-4 rounded">
+        <h3 className="button-block-story__label">Left Aligned</h3>
+        <div className="button-block-story__frame">
           <ButtonBlock text="Left Button" alignment="left" />
         </div>
       </div>
       <div>
-        <h3 className="text-sm font-medium mb-2">Center Aligned</h3>
-        <div className="border border-gray-200 p-4 rounded">
+        <h3 className="button-block-story__label">Center Aligned</h3>
+        <div className="button-block-story__frame">
           <ButtonBlock text="Center Button" alignment="center" />
         </div>
       </div>
       <div>
-        <h3 className="text-sm font-medium mb-2">Right Aligned</h3>
-        <div className="border border-gray-200 p-4 rounded">
+        <h3 className="button-block-story__label">Right Aligned</h3>
+        <div className="button-block-story__frame">
           <ButtonBlock text="Right Button" alignment="right" />
         </div>
       </div>
@@ -165,13 +166,13 @@ export const Alignments: Story = {
 // Full width
 export const FullWidth: Story = {
   render: () => (
-    <div className="w-full max-w-md space-y-4">
+    <div className="stack button-block-story">
       <div>
-        <h3 className="text-sm font-medium mb-2">Normal Width</h3>
+        <h3 className="button-block-story__label">Normal Width</h3>
         <ButtonBlock text="Normal Button" />
       </div>
       <div>
-        <h3 className="text-sm font-medium mb-2">Full Width</h3>
+        <h3 className="button-block-story__label">Full Width</h3>
         <ButtonBlock text="Full Width Button" fullWidth />
       </div>
     </div>
@@ -205,13 +206,13 @@ export const LinkButton: Story = {
 // Disabled state
 export const Disabled: Story = {
   render: () => (
-    <div className="space-y-4">
+    <div className="stack">
       <div>
-        <h3 className="text-sm font-medium mb-2">Enabled</h3>
+        <h3 className="button-block-story__label">Enabled</h3>
         <ButtonBlock text="Enabled Button" />
       </div>
       <div>
-        <h3 className="text-sm font-medium mb-2">Disabled</h3>
+        <h3 className="button-block-story__label">Disabled</h3>
         <ButtonBlock text="Disabled Button" disabled />
       </div>
     </div>
@@ -244,13 +245,13 @@ export const Interactive: Story = {
 // Custom padding
 export const CustomPadding: Story = {
   render: () => (
-    <div className="space-y-4">
+    <div className="stack">
       <div>
-        <h3 className="text-sm font-medium mb-2">Default Padding</h3>
+        <h3 className="button-block-story__label">Default Padding</h3>
         <ButtonBlock text="Default Padding" />
       </div>
       <div>
-        <h3 className="text-sm font-medium mb-2">Custom Padding (32px)</h3>
+        <h3 className="button-block-story__label">Custom Padding (32px)</h3>
         <ButtonBlock text="Custom Padding" padding="32px" />
       </div>
     </div>

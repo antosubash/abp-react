@@ -148,3 +148,22 @@ export const ModernGradient: Story = {
       backgroundImage: 'https://picsum.photos/1920/1080',
     },
   }
+
+export const BoldBright: Story = {
+  args: {
+    ...Default.args,
+    preset: 'bold-bright',
+    title: 'Bold & Bright',
+    subtitle: 'A warm band that demands attention.',
+  },
+}
+
+export const Minimal: Story = {
+  args: {
+    ...Default.args,
+    preset: 'minimal',
+    alignment: 'left',
+    title: 'Quietly confident',
+    subtitle: 'A muted surface with outline actions.',
+  },
+}

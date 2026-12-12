@@ -1,9 +1,10 @@
-import clsx from 'clsx'
-import { memo, useCallback } from 'react'
-import { CheckCircle2, XCircle, Shield } from 'lucide-react'
-import { Checkbox } from '../ui/checkbox'
-import { Badge } from '../ui/badge'
+'use client'
+
 import { cn } from '@/lib/utils'
+import { Badge, Field, FieldControl, FieldDescription, FieldLabel, Switch } from '@nuvui/react'
+import { CircleCheck, CircleDashed } from 'lucide-react'
+import { memo, useCallback } from 'react'
+import './permission-toggle.css'
 
 export type Management = 'identity' | 'tenant' | 'setting' | 'feature'
 export type PermissionTracker = {
@@ -24,7 +25,8 @@ type PermissionProps = {
 }
 
 /**
- * A component that renders a toggle switch for permissions with enhanced visual feedback.
+ * A switch that grants or revokes one permission, with its label and, in the
+ * detailed variant, a description and a status badge.
  *
  * @param {PermissionProps} props - The properties for the PermissionToggle component.
  * @param {string} props.name - The name of the permission.
@@ -39,126 +41,62 @@ type PermissionProps = {
  *
  * @returns {React.ReactElement} The rendered PermissionToggle component.
  */
-function PermissionToggle({ 
-  name, 
-  id, 
-  onUpdate, 
-  className, 
-  isGranted, 
-  disabled, 
+function PermissionToggle({
+  name,
+  id,
+  onUpdate,
+  className,
+  isGranted,
+  disabled,
   description,
   showIcon = true,
-  variant = 'default'
+  variant = 'default',
 }: PermissionProps) {
   const onChangeEvent = useCallback(() => {
     onUpdate?.()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  if (variant === 'compact') {
-    return (
-      <div className={clsx('flex items-center space-x-2 pb-2', className)}>
-        <Checkbox 
-          id={id} 
-          onCheckedChange={onChangeEvent} 
-          checked={isGranted} 
-          disabled={disabled} 
-        />
-        <label htmlFor={id} className="text-sm font-medium leading-none cursor-pointer">
-          {name}
-        </label>
-        {showIcon && (
-          <div className={cn(
-            "p-1 rounded",
-            isGranted ? "bg-green-100" : "bg-gray-100"
-          )}>
-            {isGranted ? (
-              <CheckCircle2 className="h-3 w-3 text-green-600" />
-            ) : (
-              <XCircle className="h-3 w-3 text-gray-400" />
-            )}
-          </div>
-        )}
-      </div>
-    )
-  }
+  const statusIcon = showIcon ? (
+    <span
+      className={cn('permission-toggle__icon', isGranted && 'permission-toggle__icon--granted')}
+      aria-hidden="true"
+    >
+      {isGranted ? <CircleCheck size={14} /> : <CircleDashed size={14} />}
+    </span>
+  ) : null
 
-  if (variant === 'detailed') {
-    return (
-      <div className={clsx(
-        'flex items-center justify-between p-3 rounded-lg border transition-colors',
-        isGranted ? 'border-green-200 bg-green-50' : 'border-gray-200 hover:bg-muted/50',
-        disabled && 'opacity-50 cursor-not-allowed',
-        className
-      )}>
-        <div className="flex items-center gap-3">
-          <Checkbox 
-            id={id} 
-            onCheckedChange={onChangeEvent} 
-            checked={isGranted} 
-            disabled={disabled} 
-          />
-          <div className="flex items-center gap-2">
-            {showIcon && (
-              <div className={cn(
-                "p-1 rounded",
-                isGranted ? "bg-green-100" : "bg-gray-100"
-              )}>
-                {isGranted ? (
-                  <CheckCircle2 className="h-4 w-4 text-green-600" />
-                ) : (
-                  <XCircle className="h-4 w-4 text-gray-400" />
-                )}
-              </div>
-            )}
-            <div>
-              <label htmlFor={id} className="font-medium cursor-pointer">
-                {name}
-              </label>
-              {description && (
-                <div className="text-sm text-muted-foreground">{description}</div>
-              )}
-            </div>
-          </div>
-        </div>
-        <Badge 
-          variant={isGranted ? "default" : "secondary"}
-          className={cn(
-            isGranted ? "bg-green-100 text-green-800 border-green-200" : "bg-gray-100 text-gray-600"
-          )}
-        >
-          {isGranted ? 'Granted' : 'Not Granted'}
-        </Badge>
-      </div>
-    )
-  }
-
-  // Default variant
   return (
-    <div className={clsx('flex items-center space-x-2 pb-2', className)}>
-      <Checkbox 
-        id={id} 
-        onCheckedChange={onChangeEvent} 
-        checked={isGranted} 
-        disabled={disabled} 
-      />
-      <div className="flex items-center gap-2">
-        {showIcon && (
-          <div className={cn(
-            "p-1 rounded",
-            isGranted ? "bg-green-100" : "bg-gray-100"
-          )}>
-            {isGranted ? (
-              <CheckCircle2 className="h-3 w-3 text-green-600" />
-            ) : (
-              <XCircle className="h-3 w-3 text-gray-400" />
-            )}
-          </div>
-        )}
-        <label htmlFor={id} className="text-sm font-medium leading-none cursor-pointer">
+    <div
+      className={cn(
+        'permission-toggle',
+        `permission-toggle--${variant}`,
+        isGranted && 'permission-toggle--granted',
+        className
+      )}
+    >
+      <Field
+        orientation="horizontal"
+        controlId={id}
+        disabled={disabled}
+        className="permission-toggle__field"
+      >
+        <FieldControl>
+          <Switch checked={isGranted} onCheckedChange={onChangeEvent} />
+        </FieldControl>
+        <FieldLabel className="permission-toggle__label">
+          {variant !== 'detailed' && statusIcon}
           {name}
-        </label>
-      </div>
+        </FieldLabel>
+        {variant === 'detailed' && description && (
+          <FieldDescription>{description}</FieldDescription>
+        )}
+      </Field>
+      {variant === 'detailed' && (
+        <Badge intent={isGranted ? 'success' : 'neutral'} variant="outline">
+          {isGranted ? 'Granted' : 'Not granted'}
+        </Badge>
+      )}
     </div>
   )
 }

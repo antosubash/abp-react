@@ -1,11 +1,11 @@
 export const ListBlockFields = {
   items: {
     type: 'textarea' as const,
-    label: 'List Items (one item per line)',
+    label: 'Items (one per line)',
   },
   type: {
     type: 'select' as const,
-    label: 'List Type',
+    label: 'List type',
     options: [
       { label: 'Unordered (Bullets)', value: 'unordered' },
       { label: 'Ordered (Numbers)', value: 'ordered' },
@@ -32,7 +32,7 @@ export const ListBlockFields = {
   },
   fontSize: {
     type: 'select' as const,
-    label: 'Font Size',
+    label: 'Text size',
     options: [
       { label: 'Small', value: 'sm' },
       { label: 'Base', value: 'base' },
@@ -41,7 +41,7 @@ export const ListBlockFields = {
   },
   spacing: {
     type: 'select' as const,
-    label: 'Spacing',
+    label: 'Space between items',
     options: [
       { label: 'Tight', value: 'tight' },
       { label: 'Normal', value: 'normal' },
@@ -50,15 +50,15 @@ export const ListBlockFields = {
   },
   markerColor: {
     type: 'text' as const,
-    label: 'Marker Color (hex or CSS color)',
+    label: 'Marker color (any CSS color; default follows the theme)',
   },
   textColor: {
     type: 'text' as const,
-    label: 'Text Color (hex or CSS color)',
+    label: 'Text color (any CSS color; default follows the theme)',
   },
   backgroundColor: {
     type: 'text' as const,
-    label: 'Background Color (hex or CSS color)',
+    label: 'Background color (any CSS color; default follows the theme)',
   },
   padding: {
     type: 'text' as const,
@@ -66,7 +66,7 @@ export const ListBlockFields = {
   },
   maxWidth: {
     type: 'select' as const,
-    label: 'Max Width',
+    label: 'Max width',
     options: [
       { label: 'Small', value: 'sm' },
       { label: 'Medium', value: 'md' },

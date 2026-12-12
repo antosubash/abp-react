@@ -1,0 +1,158 @@
+/*
+ * The frame around the Puck editor on the create and edit page screens:
+ * a header, a sticky toolbar, the page settings and an editor that fills
+ * the viewport below the toolbar.
+ */
+
+.page-builder {
+  /* The admin top bar, and room for the toolbar under it. */
+  --page-builder-topbar: 3.75rem;
+  --page-builder-toolbar: 4.75rem;
+  --page-builder-canvas-height: max(
+    34rem,
+    calc(100dvh - var(--page-builder-topbar) - var(--page-builder-toolbar) - var(--spacing) * 6)
+  );
+
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+  min-inline-size: 0;
+}
+
+/* ---------- Sticky toolbar ---------- */
+
+.page-builder__toolbar {
+  position: sticky;
+  inset-block-start: calc(var(--page-builder-topbar) + var(--spacing) * 2);
+  /* Above the editor, which makes its own stacking context, and under the top bar. */
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  min-block-size: var(--page-builder-toolbar);
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--app-shadow-glow);
+}
+
+.page-builder__identity {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-inline-size: 0;
+  flex: 1 1 16rem;
+}
+
+.page-builder__doc-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  flex: none;
+  border-radius: var(--radius-md);
+  color: var(--color-primary-foreground);
+  background: var(--app-gradient);
+  box-shadow: 0 8px 20px -10px var(--app-glow);
+}
+
+.page-builder__doc {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.page-builder__doc-title {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--text-base);
+}
+
+.page-builder__doc-path {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+}
+
+.page-builder__status {
+  flex: none;
+}
+
+.page-builder__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+}
+
+.page-builder__hint {
+  display: none;
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+}
+
+@media (min-width: 80rem) {
+  .page-builder__hint {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+    margin-inline-end: calc(var(--spacing) * 2);
+  }
+}
+
+/* ---------- Settings ---------- */
+
+.page-builder__code :is(input, textarea) {
+  font-family: var(--font-mono);
+}
+
+/* ---------- Editor ---------- */
+
+.page-builder__canvas {
+  position: relative;
+  block-size: var(--page-builder-canvas-height);
+  min-inline-size: 0;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--app-shadow-card);
+  overflow: hidden;
+}
+
+/*
+ * Puck sizes its layout to the whole viewport. Inside the frame it takes the
+ * frame's height instead, so its panels scroll within it.
+ */
+.page-builder__canvas [class*='PuckLayout-inner'] {
+  block-size: var(--page-builder-canvas-height);
+}
+
+.page-builder__canvas-state {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--spacing) * 3);
+  block-size: 100%;
+  text-align: center;
+  color: var(--color-muted-foreground);
+}
+
+/* ---------- Whole-screen states (loading, not found, no access) ---------- */
+
+.page-builder__state {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-block-size: 24rem;
+  text-align: center;
+}
+
+.page-builder__empty {
+  inline-size: min(36rem, 100%);
+  margin-inline: auto;
+  padding-block: calc(var(--spacing) * 12);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}

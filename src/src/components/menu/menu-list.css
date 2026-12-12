@@ -1,0 +1,39 @@
+.menu-list {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+.menu-list__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+}
+
+.menu-list__search {
+  inline-size: 100%;
+}
+
+@media (min-width: 48rem) {
+  .menu-list__search {
+    inline-size: min(26rem, 100%);
+  }
+}
+
+/* The delete confirmation. */
+.menu-delete {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.menu-delete__tile {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--radius-lg);
+  color: var(--color-danger);
+  background: color-mix(in oklab, var(--color-danger) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-danger) 28%, transparent);
+}

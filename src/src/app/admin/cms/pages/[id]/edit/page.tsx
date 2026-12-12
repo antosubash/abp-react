@@ -2,23 +2,61 @@
 import { pageAdminUpdate, UpdatePageInputDto, VoloCmsKitAdminPagesPageDto } from '@/client'
 import { PuckEditor } from '@/components/puck/PuckEditor'
 import { htmlToPuckData, isPuckData } from '@/components/puck/utils'
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import Error from '@/components/ui/Error'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
-import { useToast } from '@/components/ui/use-toast'
+import ErrorState from '@/components/shared/ErrorState'
+import { PageHeader } from '@/components/shared/PageHeader'
 import { QueryNames } from '@/lib/hooks/QueryConstants'
 import { useGrantedPolicies } from '@/lib/hooks/useGrantedPolicies'
 import { usePage } from '@/lib/hooks/usePages'
 import { Permissions } from '@/lib/utils'
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Empty,
+  EmptyActions,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  Kbd,
+  Spinner,
+  toast,
+} from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Clock, RefreshCw, Save, Eye } from 'lucide-react'
-import { useParams, useRouter } from 'next/navigation'
+import {
+  ArrowLeft,
+  CircleCheck,
+  Clock,
+  ExternalLink,
+  FilePen,
+  FileQuestion,
+  FileText,
+  Lock,
+  RefreshCw,
+  Save,
+} from 'lucide-react'
+import Link from 'next/link'
+import { useParams } from 'next/navigation'
 import { useCallback, useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
+import '@/components/page/page-builder.css'
+
+const joinErrors = (value?: string[] | string) =>
+  value ? (Array.isArray(value) ? value.join(', ') : value) : undefined
 
 // Auto-slug generation utility
 const generateSlug = (title: string): string => {
@@ -33,9 +71,7 @@ const generateSlug = (title: string): string => {
 
 export default function EditPage() {
   const { can } = useGrantedPolicies()
-  const { toast } = useToast()
   const queryClient = useQueryClient()
-  const router = useRouter()
   const params = useParams()
   const pageId = params.id as string
 
@@ -154,12 +190,8 @@ export default function EditPage() {
   const saveDraft = useCallback(() => {
     const formData = watch()
     localStorage.setItem(`page-draft-${pageId}`, JSON.stringify(formData))
-    toast({
-      title: 'Draft Saved',
-      description: 'Your changes have been saved as a draft.',
-      variant: 'default',
-    })
-  }, [watch, pageId, toast])
+    toast('Draft Saved', { description: 'Your changes have been saved as a draft.', intent: 'success' })
+  }, [watch, pageId])
 
   // Load draft from localStorage
   useEffect(() => {
@@ -172,16 +204,12 @@ export default function EditPage() {
             setValue(key as keyof UpdatePageInputDto, value as any)
           }
         })
-        toast({
-          title: 'Draft Loaded',
-          description: 'Your previous draft has been loaded.',
-          variant: 'default',
-        })
+        toast('Draft Loaded', { description: 'Your previous draft has been loaded.', intent: 'info' })
       } catch (error) {
         console.error('Error loading draft:', error)
       }
     }
-  }, [setValue, pageId, page, toast])
+  }, [setValue, pageId, page])
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -213,11 +241,7 @@ export default function EditPage() {
 
   const onSubmit = async (data: any) => {
     if (!can(Permissions.CMSKIT_PAGES_UPDATE)) {
-      toast({
-        title: 'Access Denied',
-        description: 'You do not have permission to update pages.',
-        variant: 'destructive',
-      })
+      toast('Access Denied', { description: 'You do not have permission to update pages.', intent: 'danger' })
       return
     }
 
@@ -228,11 +252,7 @@ export default function EditPage() {
         path: { id: pageId },
         body: apiData,
       })
-      toast({
-        title: 'Success',
-        description: 'Page Updated Successfully',
-        variant: 'default',
-      })
+      toast('Success', { description: 'Page Updated Successfully', intent: 'success' })
       // Invalidate both the specific page and the pages list
       queryClient.invalidateQueries({ queryKey: [QueryNames.GetPage, pageId] })
       queryClient.invalidateQueries({ queryKey: [QueryNames.GetPages] })
@@ -254,36 +274,16 @@ export default function EditPage() {
             )
             .join('\n')
 
-          toast({
-            title: 'Validation Error',
-            description: errorMessages,
-            variant: 'destructive',
-          })
+          toast('Validation Error', { description: errorMessages, intent: 'danger' })
         } else if (errorData.error?.message) {
-          toast({
-            title: 'Error',
-            description: errorData.error.message,
-            variant: 'destructive',
-          })
+          toast('Error', { description: errorData.error.message, intent: 'danger' })
         } else {
-          toast({
-            title: 'Failed',
-            description: 'Page update failed. Please check your input and try again.',
-            variant: 'destructive',
-          })
+          toast('Failed', { description: 'Page update failed. Please check your input and try again.', intent: 'danger' })
         }
       } else if (err instanceof Error) {
-        toast({
-          title: 'Error',
-          description: (err as Error).message,
-          variant: 'destructive',
-        })
+        toast('Error', { description: (err as Error).message, intent: 'danger' })
       } else {
-        toast({
-          title: 'Failed',
-          description: 'Page update failed. Please try again.',
-          variant: 'destructive',
-        })
+        toast('Failed', { description: 'Page update failed. Please try again.', intent: 'danger' })
       }
     } finally {
       setIsSubmitting(false)
@@ -292,224 +292,233 @@ export default function EditPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">Loading page data...</p>
-          <p className="text-sm text-muted-foreground mt-2">Page ID: {pageId}</p>
-        </div>
+      <div className="page-builder__state" role="status">
+        <Spinner size="lg" label="" />
+        <p className="text-muted">Loading page data...</p>
+        <p className="text-xs text-muted text-mono">Page ID: {pageId}</p>
       </div>
     )
   }
   if (isError) {
     console.error('Page loading error:', error)
-    return <Error />
+    return <ErrorState />
   }
 
   if (!page && !isLoading) {
     return (
-      <div className="container mx-auto p-4">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center">
-            <h2 className="text-2xl font-semibold mb-2">Page Not Found</h2>
-            <p className="text-muted-foreground">
-              The page you are looking for doesn&apos;t exist or failed to load.
-            </p>
-            <div className="flex gap-2 justify-center mt-4">
-              <Button onClick={() => router.push('/admin/cms')}>
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to CMS
-              </Button>
-              <Button variant="outline" onClick={() => refetch()}>
-                <RefreshCw className="w-4 h-4 mr-2" />
-                Retry
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
+      <Empty className="page-builder__empty">
+        <EmptyMedia>
+          <FileQuestion size={22} aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle asChild>
+          <h1>Page Not Found</h1>
+        </EmptyTitle>
+        <EmptyDescription>
+          The page you are looking for doesn&apos;t exist or failed to load.
+        </EmptyDescription>
+        <EmptyActions>
+          <Button asChild>
+            <Link href="/admin/cms">
+              <ArrowLeft size={16} aria-hidden />
+              Back to CMS
+            </Link>
+          </Button>
+          <Button intent="secondary" onClick={() => refetch()}>
+            <RefreshCw size={16} aria-hidden />
+            Retry
+          </Button>
+        </EmptyActions>
+      </Empty>
     )
   }
 
   if (!can(Permissions.CMSKIT_PAGES_UPDATE)) {
     return (
-      <div className="container mx-auto p-4">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center">
-            <h2 className="text-2xl font-semibold mb-2">Access Denied</h2>
-            <p className="text-muted-foreground">You do not have permission to update pages.</p>
-            <Button onClick={() => router.push('/admin/cms')} className="mt-4">
-              <ArrowLeft className="w-4 h-4 mr-2" />
+      <Empty className="page-builder__empty">
+        <EmptyMedia>
+          <Lock size={22} aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle asChild>
+          <h1>Access Denied</h1>
+        </EmptyTitle>
+        <EmptyDescription>You do not have permission to update pages.</EmptyDescription>
+        <EmptyActions>
+          <Button asChild>
+            <Link href="/admin/cms">
+              <ArrowLeft size={16} aria-hidden />
               Back to CMS
-            </Button>
-          </div>
-        </div>
-      </div>
+            </Link>
+          </Button>
+        </EmptyActions>
+      </Empty>
     )
   }
 
+  const savedSlug = (page as VoloCmsKitAdminPagesPageDto).slug
+
   return (
-    <div key={key} className="min-h-screen w-full bg-background">
-      {/* Simple Header */}
-      <div className="border-b bg-background p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={() => router.push('/admin/cms')}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
+    <div key={key} className="page-builder">
+      <PageHeader
+        icon={<FilePen />}
+        eyebrow="Content"
+        title="Edit Page"
+        description="Visual page builder. Change the settings or the blocks, then save."
+        actions={
+          <Button asChild intent="ghost">
+            <Link href="/admin/cms">
+              <ArrowLeft size={16} aria-hidden />
               Back
-            </Button>
-            <div>
-              <h1 className="text-lg font-semibold">Edit Page</h1>
-              <p className="text-sm text-muted-foreground">Visual page builder</p>
-            </div>
+            </Link>
+          </Button>
+        }
+      />
+
+      {/* Sticky toolbar */}
+      <div className="page-builder__toolbar glass">
+        <div className="page-builder__identity">
+          <span className="page-builder__doc-icon" aria-hidden="true">
+            <FileText size={18} />
+          </span>
+          <div className="page-builder__doc">
+            <p className="page-builder__doc-title truncate">{watchedTitle || 'Untitled page'}</p>
+            <p className="page-builder__doc-path truncate">/pages/{watchedSlug || 'page-slug'}</p>
           </div>
+          {hasUnsavedChanges ? (
+            <Badge intent="warning" className="page-builder__status">
+              <Clock size={12} aria-hidden />
+              Unsaved Changes
+            </Badge>
+          ) : (
+            <Badge intent="success" variant="outline" className="page-builder__status">
+              <CircleCheck size={12} aria-hidden />
+              Saved
+            </Badge>
+          )}
+        </div>
 
-          <div className="flex items-center gap-3">
-            {hasUnsavedChanges && (
-              <Badge variant="secondary" className="flex items-center gap-1">
-                <Clock className="w-3 h-3" />
-                Unsaved Changes
-              </Badge>
-            )}
+        <div className="page-builder__actions">
+          <span className="page-builder__hint">
+            <Kbd>Ctrl</Kbd>+<Kbd>S</Kbd> saves a draft
+          </span>
+          <Button
+            size="sm"
+            intent="ghost"
+            onClick={() => {
+              refetch()
+            }}
+            disabled={isLoading}
+          >
+            <RefreshCw size={16} aria-hidden />
+            {isLoading ? 'Loading...' : 'Refresh'}
+          </Button>
 
-
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                refetch()
-              }}
-              disabled={isLoading}
-            >
-              <RefreshCw className="w-4 h-4 mr-2" />
-              {isLoading ? 'Loading...' : 'Refresh'}
-            </Button>
-
-            {page && (page as VoloCmsKitAdminPagesPageDto).slug && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  const slug = (page as VoloCmsKitAdminPagesPageDto).slug
-                  if (slug) {
-                    window.open(`/pages/${slug}`, '_blank')
-                  }
-                }}
-                disabled={!page || !(page as VoloCmsKitAdminPagesPageDto).slug}
-              >
-                <Eye className="w-4 h-4 mr-2" />
+          {savedSlug && (
+            <Button asChild size="sm" intent="secondary">
+              <a href={`/pages/${savedSlug}`} target="_blank" rel="noopener noreferrer">
+                <ExternalLink size={16} aria-hidden />
                 View Page
-              </Button>
-            )}
-
-            <Button size="sm" disabled={isSubmitting} onClick={handleSubmit(onSubmit)}>
-              <Save className="w-4 h-4 mr-2" />
-              {isSubmitting ? 'Saving...' : 'Save Changes'}
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
             </Button>
-          </div>
+          )}
+
+          <Button size="sm" disabled={isSubmitting} onClick={handleSubmit(onSubmit)}>
+            {isSubmitting ? <Spinner size="sm" label="" /> : <Save size={16} aria-hidden />}
+            {isSubmitting ? 'Saving...' : 'Save Changes'}
+          </Button>
         </div>
       </div>
 
       {/* Form Fields */}
-      <div className="border-b bg-background p-4">
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="title">Title *</Label>
-              <Input
-                id="title"
-                required
-                {...register('title', {
-                  required: 'Title is required',
-                  minLength: { value: 1, message: 'Title must be at least 1 character' },
-                  maxLength: {
-                    value: 200,
-                    message: 'Title must be less than 200 characters',
-                  },
-                })}
-                placeholder="Enter page title"
-              />
-              {errors.title && (
-                <p className="text-sm text-red-500">{errors.title.message?.toString()}</p>
-              )}
-              {formErrors.title && (
-                <p className="text-sm text-red-500">
-                  {Array.isArray(formErrors.title) ? formErrors.title.join(', ') : formErrors.title}
-                </p>
-              )}
-            </div>
+      <Card>
+        <CardHeader>
+          <CardTitle asChild>
+            <h2>Page settings</h2>
+          </CardTitle>
+          <CardDescription>The title, the address and the layout the page uses.</CardDescription>
+        </CardHeader>
+        <CardContent className="stack">
+          <div className="form-grid form-grid--2">
+            <Field required>
+              <FieldLabel>Title</FieldLabel>
+              <FieldControl>
+                <Input
+                  {...register('title', {
+                    required: 'Title is required',
+                    minLength: { value: 1, message: 'Title must be at least 1 character' },
+                    maxLength: {
+                      value: 200,
+                      message: 'Title must be less than 200 characters',
+                    },
+                  })}
+                  placeholder="Enter page title"
+                />
+              </FieldControl>
+              <FieldError>
+                {[errors.title?.message?.toString(), joinErrors(formErrors.title)]
+                  .filter(Boolean)
+                  .join(' ')}
+              </FieldError>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="slug">Slug *</Label>
-              <Input
-                id="slug"
-                required
-                {...register('slug', {
-                  required: 'Slug is required',
-                  pattern: {
-                    value: /^[a-z0-9-]+$/,
-                    message: 'Slug can only contain lowercase letters, numbers, and hyphens',
-                  },
-                  minLength: { value: 1, message: 'Slug must be at least 1 character' },
-                  maxLength: { value: 100, message: 'Slug must be less than 100 characters' },
-                })}
-                placeholder="page-slug"
-              />
-              {errors.slug && (
-                <p className="text-sm text-red-500">{errors.slug.message?.toString()}</p>
-              )}
-              {formErrors.slug && (
-                <p className="text-sm text-red-500">
-                  {Array.isArray(formErrors.slug) ? formErrors.slug.join(', ') : formErrors.slug}
-                </p>
-              )}
-              <p className="text-sm text-muted-foreground">
-                Auto-generated from title. You can customize it.
-              </p>
-            </div>
-          </div>
+            <Field required className="page-builder__code">
+              <FieldLabel>Slug</FieldLabel>
+              <InputGroup>
+                <InputGroupAddon>/pages/</InputGroupAddon>
+                <FieldControl>
+                  <Input
+                    {...register('slug', {
+                      required: 'Slug is required',
+                      pattern: {
+                        value: /^[a-z0-9-]+$/,
+                        message: 'Slug can only contain lowercase letters, numbers, and hyphens',
+                      },
+                      minLength: { value: 1, message: 'Slug must be at least 1 character' },
+                      maxLength: { value: 100, message: 'Slug must be less than 100 characters' },
+                    })}
+                    placeholder="page-slug"
+                  />
+                </FieldControl>
+              </InputGroup>
+              <FieldDescription>Auto-generated from title. You can customize it.</FieldDescription>
+              <FieldError>
+                {[errors.slug?.message?.toString(), joinErrors(formErrors.slug)]
+                  .filter(Boolean)
+                  .join(' ')}
+              </FieldError>
+            </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="layoutName">Layout Name</Label>
-            <Input
-              id="layoutName"
-              {...register('layoutName')}
-              placeholder="Layout name (optional)"
-            />
-            {formErrors.layoutName && (
-              <p className="text-sm text-red-500">
-                {Array.isArray(formErrors.layoutName)
-                  ? formErrors.layoutName.join(', ')
-                  : formErrors.layoutName}
-              </p>
-            )}
-            <p className="text-sm text-muted-foreground">
-              Specify a custom layout template for this page
-            </p>
+            <Field className="form-grid__full">
+              <FieldLabel>Layout Name</FieldLabel>
+              <FieldControl>
+                <Input {...register('layoutName')} placeholder="Layout name (optional)" />
+              </FieldControl>
+              <FieldDescription>Specify a custom layout template for this page</FieldDescription>
+              <FieldError>{joinErrors(formErrors.layoutName)}</FieldError>
+            </Field>
           </div>
 
           {/* General error display */}
           {Object.keys(formErrors).length > 0 && (
-            <Alert variant="destructive">
+            <Alert intent="danger">
+              <AlertTitle>The page wasn&apos;t saved</AlertTitle>
               <AlertDescription>Please fix the errors above before submitting.</AlertDescription>
             </Alert>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Main Content - Puck Editor */}
-      <div className="w-full">
+      <section className="page-builder__canvas" aria-label="Page editor">
         <Controller
           name="content"
           control={control}
           render={({ field }) => {
             if (!isFormLoaded) {
               return (
-                <div className="flex items-center justify-center min-h-[400px]">
-                  <div className="text-center">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-                    <p className="text-muted-foreground">Loading page content...</p>
-                  </div>
+                <div className="page-builder__canvas-state" role="status">
+                  <Spinner size="lg" label="" />
+                  <p>Loading page content...</p>
                 </div>
               )
             }
@@ -544,7 +553,7 @@ export default function EditPage() {
             )
           }}
         />
-      </div>
+      </section>
     </div>
   )
 }

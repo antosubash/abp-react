@@ -1,23 +1,42 @@
 'use client'
 import { TenantDto, TenantUpdateDto } from '@/client'
-import { CustomTable } from '@/components/ui/CustomTable'
-import Error from '@/components/ui/Error'
-import Loader from '@/components/ui/Loader'
-import { Search } from '@/components/ui/Search'
-import { useToast } from '@/components/ui/use-toast'
+import { CustomTable } from '@/components/shared/CustomTable'
+import ErrorState from '@/components/shared/ErrorState'
+import { Search } from '@/components/shared/Search'
 import { QueryNames } from '@/lib/hooks/QueryConstants'
 import { useTenants } from '@/lib/hooks/useTenants'
 import { Permissions } from '@/lib/utils'
+import { Avatar, AvatarFallback, Badge } from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ColumnDef, PaginationState, getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { Globe } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { PermissionActions } from '../permission/PermissionActions'
 import { DeleteTenant } from './DeleteTenant'
 import { FeatureList } from './FeatureList'
 import { TenantEdit, TenantExtraProperties } from './TenantEdit'
+import './tenant.css'
+
+function initialsOf(name?: string | null) {
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return 'T'
+  return parts
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join('')
+    .toUpperCase()
+}
+
+function toTenantDto(tenant: TenantDto) {
+  return {
+    ...tenant,
+    extraProperties: tenant.extraProperties
+      ? (tenant.extraProperties as TenantExtraProperties)
+      : undefined,
+  } as TenantUpdateDto & { extraProperties?: TenantExtraProperties }
+}
 
 export const TenantList = () => {
-  const { toast } = useToast()
   const queryClient = useQueryClient()
   const [searchStr, setSearchStr] = useState<string | undefined>()
   const [tenantActionDialog, setTenantActionDialog] = useState<{
@@ -36,8 +55,7 @@ export const TenantList = () => {
       pageIndex,
       pageSize,
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pageIndex, pageSize, toast]
+    [pageIndex, pageSize]
   )
 
   const defaultColumns: ColumnDef<TenantDto>[] = useMemo(
@@ -45,6 +63,54 @@ export const TenantList = () => {
       {
         header: 'Tenant Management',
         columns: [
+          {
+            accessorKey: 'name',
+            header: 'Tenant',
+            cell: (info) => {
+              const name = info.getValue() as string | null | undefined
+              return (
+                <div className="tenant-cell">
+                  <Avatar shape="square" size="sm" className="tenant-cell__avatar">
+                    <AvatarFallback aria-hidden="true">{initialsOf(name)}</AvatarFallback>
+                  </Avatar>
+                  <div className="tenant-cell__text">
+                    <span className="tenant-cell__name">{name}</span>
+                    {info.row.original.id && (
+                      <span className="tenant-cell__id">{info.row.original.id}</span>
+                    )}
+                  </div>
+                </div>
+              )
+            },
+          },
+          {
+            id: 'host',
+            header: 'Host',
+            cell: (info) => {
+              const host = (info.row.original.extraProperties as TenantExtraProperties | null)
+                ?.Host
+              return host ? (
+                <span className="tenant-cell__host">
+                  <Globe size={14} aria-hidden />
+                  {host}
+                </span>
+              ) : (
+                <span className="text-sm text-muted">Shared host</span>
+              )
+            },
+          },
+          {
+            id: 'status',
+            header: 'Status',
+            cell: (info) => {
+              const isActive = info.row.original.extraProperties?.IsActive !== false
+              return (
+                <Badge intent={isActive ? 'success' : 'neutral'} variant="outline">
+                  {isActive ? 'Active' : 'Inactive'}
+                </Badge>
+              )
+            },
+          },
           {
             accessorKey: 'actions',
             header: 'Actions',
@@ -59,12 +125,7 @@ export const TenantList = () => {
                         setTenantActionDialog({
                           dialgoType: 'manage_features',
                           tenantId: info.row.original.id!,
-                          tenantDto: {
-                            ...info.row.original,
-                            extraProperties: info.row.original.extraProperties
-                              ? (info.row.original.extraProperties as TenantExtraProperties)
-                              : undefined,
-                          } as TenantUpdateDto & { extraProperties?: TenantExtraProperties },
+                          tenantDto: toTenantDto(info.row.original),
                         })
                       },
                     },
@@ -75,12 +136,7 @@ export const TenantList = () => {
                         setTenantActionDialog({
                           dialgoType: 'edit',
                           tenantId: info.row.original.id!,
-                          tenantDto: {
-                            ...info.row.original,
-                            extraProperties: info.row.original.extraProperties
-                              ? (info.row.original.extraProperties as TenantExtraProperties)
-                              : undefined,
-                          } as TenantUpdateDto & { extraProperties?: TenantExtraProperties },
+                          tenantDto: toTenantDto(info.row.original),
                         })
                       },
                     },
@@ -90,12 +146,7 @@ export const TenantList = () => {
                       callback: () => {
                         setTenantActionDialog({
                           tenantId: info.row.original.id as string,
-                          tenantDto: {
-                            ...info.row.original,
-                            extraProperties: info.row.original.extraProperties
-                              ? (info.row.original.extraProperties as TenantExtraProperties)
-                              : undefined,
-                          } as TenantUpdateDto & { extraProperties?: TenantExtraProperties },
+                          tenantDto: toTenantDto(info.row.original),
                           dialgoType: 'delete',
                         })
                       },
@@ -104,11 +155,6 @@ export const TenantList = () => {
                 />
               )
             },
-          },
-          {
-            accessorKey: 'name',
-            header: 'Tenant Name',
-            cell: (info) => info.getValue(),
           },
         ],
       },
@@ -133,11 +179,19 @@ export const TenantList = () => {
     manualPagination: true,
   })
 
-  if (isLoading) return <Loader />
-  if (isError) return <Error />
+  if (isError) {
+    return (
+      <ErrorState
+        title="Tenants couldn't be loaded"
+        description="Check your connection and permissions, then try again."
+      />
+    )
+  }
+
+  const totalCount = data?.totalCount ?? 0
 
   return (
-    <>
+    <div className="tenant-list stack">
       {tenantActionDialog?.dialgoType === 'edit' && (
         <TenantEdit
           tenantDto={tenantActionDialog.tenantDto}
@@ -166,12 +220,28 @@ export const TenantList = () => {
           tenantId={tenantActionDialog.tenantId}
         />
       )}
-      <Search onUpdate={onSearchUpdateEvent} value={searchStr ?? ''} />
+      <div className="tenant-list__toolbar">
+        <Search
+          onUpdate={onSearchUpdateEvent}
+          value={searchStr ?? ''}
+          placeholder="Search tenants…"
+          label="Search tenants"
+          className="tenant-list__search"
+        />
+        {!isLoading && (
+          <p className="text-sm text-muted" role="status">
+            {totalCount} {totalCount === 1 ? 'tenant' : 'tenants'}
+          </p>
+        )}
+      </div>
       <CustomTable<TenantDto>
         table={table}
-        totalCount={data?.totalCount ?? 0}
+        totalCount={totalCount}
         pageSize={pageSize}
+        isLoading={isLoading}
+        emptyStateMessage={searchStr ? 'No tenants match your search' : 'No tenants yet'}
+        aria-label="Tenants"
       />
-    </>
+    </div>
   )
 }

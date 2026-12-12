@@ -1,0 +1,331 @@
+/*
+ * Puck Hero block.
+ *
+ * Each preset sets three variables: --puck-hero-solid (background without a
+ * gradient), --puck-hero-gradient and --puck-hero-fg (text). Colors an editor
+ * typed into the block's fields arrive as inline values of the same variables
+ * and win over the preset.
+ */
+
+.puck-hero {
+  --puck-hero-direction: to bottom right;
+  --puck-hero-fg: var(--color-foreground);
+  --puck-hero-muted: color-mix(in oklab, var(--puck-hero-fg) 82%, transparent);
+  --puck-hero-solid: var(--color-background);
+  --puck-hero-gradient: linear-gradient(
+    var(--puck-hero-direction),
+    var(--color-background),
+    var(--color-surface)
+  );
+  --puck-hero-grid-opacity: 0;
+
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  inline-size: 100%;
+  color: var(--puck-hero-fg);
+}
+
+/* ---------- Presets ---------- */
+
+/* Aurora: the brand's violet, magenta and cyan light over the page color. */
+.puck-hero--preset-default {
+  --puck-hero-solid: var(--color-surface);
+  --puck-hero-gradient:
+    radial-gradient(60% 80% at 12% 0%, color-mix(in oklab, var(--color-primary) 34%, transparent), transparent 70%),
+    radial-gradient(45% 60% at 92% 12%, color-mix(in oklab, var(--app-accent-2) 24%, transparent), transparent 70%),
+    radial-gradient(60% 70% at 50% 110%, color-mix(in oklab, var(--app-accent) 22%, transparent), transparent 70%),
+    linear-gradient(var(--puck-hero-direction), var(--color-background), var(--color-surface));
+  --puck-hero-grid-opacity: 1;
+}
+
+.puck-hero--preset-modern-gradient {
+  --puck-hero-fg: var(--color-primary-foreground);
+  --puck-hero-solid: var(--color-primary);
+  --puck-hero-gradient: linear-gradient(
+    var(--puck-hero-direction),
+    var(--color-primary),
+    var(--app-accent-2),
+    var(--app-accent)
+  );
+}
+
+/* Pinned to dark with data-theme, so it reads as a dark band in either mode. */
+.puck-hero--preset-dark-professional {
+  --puck-hero-solid: var(--color-background);
+  --puck-hero-gradient:
+    radial-gradient(70% 90% at 50% -10%, color-mix(in oklab, var(--color-primary) 26%, transparent), transparent 70%),
+    linear-gradient(var(--puck-hero-direction), var(--color-surface), var(--color-background));
+  --puck-hero-grid-opacity: 1;
+}
+
+/* Pinned to light. */
+.puck-hero--preset-light-clean {
+  --puck-hero-solid: var(--color-surface);
+  --puck-hero-gradient: linear-gradient(
+    var(--puck-hero-direction),
+    var(--color-surface),
+    var(--color-muted)
+  );
+  --puck-hero-grid-opacity: 0.7;
+}
+
+.puck-hero--preset-bold-bright {
+  --puck-hero-fg: var(--color-danger-foreground);
+  --puck-hero-solid: var(--color-danger);
+  --puck-hero-gradient: linear-gradient(
+    var(--puck-hero-direction),
+    var(--color-danger),
+    color-mix(in oklab, var(--color-danger) 55%, var(--color-warning)),
+    var(--color-warning)
+  );
+}
+
+.puck-hero--preset-minimal {
+  --puck-hero-solid: var(--color-muted);
+  --puck-hero-gradient: linear-gradient(
+    var(--puck-hero-direction),
+    var(--color-muted),
+    var(--color-background)
+  );
+}
+
+/* ---------- Layers ---------- */
+
+.puck-hero__backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--puck-hero-solid);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.puck-hero--gradient .puck-hero__backdrop {
+  background: var(--puck-hero-gradient);
+}
+
+/* A faint grid that fades out from the middle. */
+.puck-hero__grid {
+  position: absolute;
+  inset: 0;
+  opacity: var(--puck-hero-grid-opacity);
+  background-image:
+    linear-gradient(var(--app-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-grid-line) 1px, transparent 1px);
+  background-size: 3rem 3rem;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, var(--color-foreground), transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, var(--color-foreground), transparent 75%);
+}
+
+/* Over a picture: a scrim in the page's color, so the copy stays readable. */
+.puck-hero__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklab, var(--color-background) 55%, transparent),
+    color-mix(in oklab, var(--color-background) 80%, transparent)
+  );
+}
+
+/* ---------- Content ---------- */
+
+.puck-hero__content {
+  position: relative;
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+  inline-size: 100%;
+  max-inline-size: 72rem;
+  padding-inline: calc(var(--spacing) * 2);
+  justify-items: var(--puck-hero-justify, center);
+  text-align: var(--puck-hero-text-align, center);
+}
+
+.puck-hero--align-left {
+  --puck-hero-justify: start;
+  --puck-hero-text-align: start;
+}
+
+.puck-hero--align-right {
+  --puck-hero-justify: end;
+  --puck-hero-text-align: end;
+}
+
+.puck-hero__title {
+  max-inline-size: 22ch;
+  font-family: var(--font-display);
+  font-size: var(--puck-hero-title-size);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: inherit;
+}
+
+.puck-hero--title-small {
+  --puck-hero-title-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.25rem);
+}
+.puck-hero--title-medium {
+  --puck-hero-title-size: clamp(1.875rem, 1.4rem + 2.2vw, 3rem);
+}
+.puck-hero--title-large {
+  --puck-hero-title-size: clamp(2.25rem, 1.5rem + 3.2vw, 3.75rem);
+}
+.puck-hero--title-xl {
+  --puck-hero-title-size: clamp(2.6rem, 1.4rem + 5vw, 4.75rem);
+}
+
+.puck-hero__subtitle {
+  max-inline-size: 42rem;
+  font-size: var(--puck-hero-subtitle-size);
+  line-height: var(--leading-relaxed);
+  color: var(--puck-hero-muted);
+}
+
+.puck-hero--subtitle-small {
+  --puck-hero-subtitle-size: clamp(1rem, 0.95rem + 0.3vw, 1.125rem);
+}
+.puck-hero--subtitle-medium {
+  --puck-hero-subtitle-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem);
+}
+.puck-hero--subtitle-large {
+  --puck-hero-subtitle-size: clamp(1.125rem, 1rem + 0.6vw, 1.5rem);
+}
+
+.puck-hero__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(var(--spacing) * 3);
+  inline-size: 100%;
+  margin-block-start: calc(var(--spacing) * 3);
+}
+
+@media (min-width: 40rem) {
+  .puck-hero__actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: var(--puck-hero-justify, center);
+    inline-size: auto;
+  }
+}
+
+/* ---------- Calls to action ---------- */
+
+.puck-hero__action {
+  --nuv-button-radius: var(--radius-full);
+  --nuv-button-padding-inline: calc(var(--spacing) * 7);
+  font-weight: var(--font-weight-semibold);
+}
+
+.puck-hero__action--primary {
+  box-shadow: 0 12px 40px -12px var(--app-glow), 0 0 0 1px var(--app-hairline) inset;
+}
+
+/* On the gradient presets the primary action turns to the page color, so it stands out from the band. */
+.puck-hero--preset-modern-gradient .puck-hero__action--primary,
+.puck-hero--preset-bold-bright .puck-hero__action--primary {
+  --nuv-button-bg: var(--color-surface);
+  --nuv-button-fg: var(--color-foreground);
+  --nuv-button-bg-hover: color-mix(in oklab, var(--color-surface) 88%, var(--color-foreground));
+}
+
+.puck-hero__action--secondary {
+  --nuv-button-bg: color-mix(in oklab, var(--puck-hero-fg) 10%, transparent);
+  --nuv-button-fg: var(--puck-hero-fg);
+  --nuv-button-border: color-mix(in oklab, var(--puck-hero-fg) 18%, transparent);
+  --nuv-button-bg-hover: color-mix(in oklab, var(--puck-hero-fg) 16%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.puck-hero__action--outline {
+  --nuv-button-bg: transparent;
+  --nuv-button-fg: var(--puck-hero-fg);
+  --nuv-button-border: color-mix(in oklab, var(--puck-hero-fg) 55%, transparent);
+  --nuv-button-bg-hover: color-mix(in oklab, var(--puck-hero-fg) 10%, transparent);
+}
+
+.puck-hero__action--ghost {
+  --nuv-button-fg: var(--puck-hero-fg);
+  --nuv-button-bg-hover: color-mix(in oklab, var(--puck-hero-fg) 10%, transparent);
+}
+
+/* ---------- Shadow ---------- */
+
+.puck-hero--shadow-sm {
+  box-shadow: var(--shadow-sm);
+}
+.puck-hero--shadow-md {
+  box-shadow: var(--shadow-md);
+}
+.puck-hero--shadow-lg {
+  box-shadow: var(--shadow-lg);
+}
+.puck-hero--shadow-xl {
+  box-shadow: var(--app-shadow-card), var(--shadow-xl);
+}
+.puck-hero--shadow-2xl {
+  box-shadow: var(--app-shadow-glow), var(--shadow-xl);
+}
+
+/* ---------- Entrance ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .puck-hero--animate-fade-in .puck-hero__content > * {
+    animation: puck-hero-fade 0.8s var(--ease-out) both;
+  }
+  .puck-hero--animate-slide-up .puck-hero__content > * {
+    animation: puck-hero-rise 0.7s var(--ease-out) both;
+  }
+  .puck-hero--animate-slide-down .puck-hero__content > * {
+    animation: puck-hero-drop 0.7s var(--ease-out) both;
+  }
+  .puck-hero__content > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .puck-hero__content > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .puck-hero__action {
+    transition:
+      transform 0.2s var(--ease-out),
+      box-shadow 0.2s var(--ease-out);
+  }
+  .puck-hero__action:hover {
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes puck-hero-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes puck-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes puck-hero-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

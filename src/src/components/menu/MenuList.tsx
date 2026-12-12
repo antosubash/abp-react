@@ -1,19 +1,20 @@
 'use client'
 import { MenuItemDto } from '@/client'
-import Error from '@/components/ui/Error'
-import Loader from '@/components/ui/Loader'
-import { Search } from '@/components/ui/Search'
-import { useToast } from '@/components/ui/use-toast'
+import ErrorState from '@/components/shared/ErrorState'
+import Loader from '@/components/shared/Loader'
+import { Search } from '@/components/shared/Search'
 import { QueryNames } from '@/lib/hooks/QueryConstants'
 import { useMenuItems } from '@/lib/hooks/useMenuItems'
 import { useQueryClient } from '@tanstack/react-query'
+import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { DeleteMenuItem } from './DeleteMenuItem'
 import { MenuTree } from './MenuTree'
+import './menu-list.css'
 
 export const MenuList = () => {
-  const { toast } = useToast()
   const queryClient = useQueryClient()
+  const router = useRouter()
 
   const [searchStr, setSearchStr] = useState<string>('')
   const [deleteDialog, setDeleteDialog] = useState<{
@@ -29,7 +30,7 @@ export const MenuList = () => {
   }
 
   const handleEdit = (menuItem: MenuItemDto) => {
-    window.location.href = `/admin/cms/menus/${menuItem.id}/edit`
+    router.push(`/admin/cms/menus/${menuItem.id}/edit`)
   }
 
   const handleDelete = (menuItem: MenuItemDto) => {
@@ -39,11 +40,8 @@ export const MenuList = () => {
     })
   }
 
-  if (isLoading) return <Loader />
-  if (isError) return <Error />
-
   return (
-    <div className="space-y-4">
+    <section className="menu-list">
       {deleteDialog && (
         <DeleteMenuItem
           menuItem={{
@@ -54,11 +52,23 @@ export const MenuList = () => {
         />
       )}
 
-      <Search onUpdate={setSearchStr} value={searchStr} />
-
-      <div className="border rounded-lg p-4">
-        <MenuTree items={data?.items || []} onEdit={handleEdit} onDelete={handleDelete} />
+      <div className="menu-list__toolbar">
+        <Search
+          onUpdate={setSearchStr}
+          value={searchStr}
+          placeholder="Search menu items…"
+          label="Search menu items"
+          className="menu-list__search"
+        />
       </div>
-    </div>
+
+      {isLoading ? (
+        <Loader label="Loading menu items" />
+      ) : isError ? (
+        <ErrorState />
+      ) : (
+        <MenuTree items={data?.items || []} onEdit={handleEdit} onDelete={handleDelete} />
+      )}
+    </section>
   )
 }

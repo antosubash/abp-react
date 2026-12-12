@@ -1,7 +1,11 @@
 'use client'
 
+import { blockStyle, customValue, toText } from '@/components/puck/core/blockStyle'
+import { cn } from '@/lib/utils'
 import { TextBlockProps } from './TextBlockProps'
+import './text-block.css'
 
+/** A paragraph, a heading, a subheading or a short quote. */
 export const TextBlock = ({
   text,
   type = 'paragraph',
@@ -13,74 +17,52 @@ export const TextBlock = ({
   lineHeight = 'normal',
   padding = '16px',
 }: TextBlockProps) => {
-  // Ensure text is always a string
-  const safeText = typeof text === 'string' ? text : 
-                   typeof text === 'object' && text !== null ? JSON.stringify(text) :
-                   'Enter your text content here...'
-  const fontSizeMap = {
-    sm: '14px',
-    base: '16px',
-    lg: '18px',
-    xl: '20px',
-    '2xl': '24px',
-    '3xl': '30px',
-  }
+  const safeText = toText(text, 'Enter your text content here...')
 
-  const fontWeightMap = {
-    normal: 'normal',
-    medium: '500',
-    semibold: '600',
-    bold: 'bold',
-  }
+  const className = cn(
+    'puck-text__content',
+    `puck-text--${type}`,
+    `puck-text--align-${alignment}`,
+    `puck-text--size-${fontSize}`,
+    `puck-text--weight-${fontWeight}`,
+    `puck-text--leading-${lineHeight}`,
+    `puck-text--width-${maxWidth}`
+  )
 
-  const lineHeightMap = {
-    tight: '1.25',
-    normal: '1.5',
-    relaxed: '1.75',
-  }
-
-  const maxWidthMap = {
-    sm: '24rem',
-    md: '28rem',
-    lg: '32rem',
-    xl: '36rem',
-    full: '100%',
-  }
-
-  const styles = {
-    textAlign: alignment,
-    fontSize: fontSizeMap[fontSize],
-    fontWeight: fontWeightMap[fontWeight],
-    color,
-    lineHeight: lineHeightMap[lineHeight],
+  const style = blockStyle({
     padding,
-    maxWidth: maxWidthMap[maxWidth],
-    margin: '0 auto',
-  } as React.CSSProperties
+    // 'default' is what pages converted from HTML were saved with.
+    color: customValue(color, '#374151', 'default'),
+  })
 
   const renderText = () => {
     switch (type) {
       case 'heading':
-        return <h2 style={styles}>{safeText}</h2>
+        return (
+          <h2 className={className} style={style}>
+            {safeText}
+          </h2>
+        )
       case 'subheading':
-        return <h3 style={styles}>{safeText}</h3>
+        return (
+          <h3 className={className} style={style}>
+            {safeText}
+          </h3>
+        )
       case 'quote':
         return (
-          <blockquote
-            style={{
-              ...styles,
-              borderLeft: '4px solid #3b82f6',
-              paddingLeft: '16px',
-              fontStyle: 'italic',
-            }}
-          >
-            {safeText}
+          <blockquote className={className} style={style}>
+            <p>{safeText}</p>
           </blockquote>
         )
       default:
-        return <p style={styles}>{safeText}</p>
+        return (
+          <p className={className} style={style}>
+            {safeText}
+          </p>
+        )
     }
   }
 
-  return <div style={{ padding: '16px' }}>{renderText()}</div>
+  return <div className="puck-text">{renderText()}</div>
 }

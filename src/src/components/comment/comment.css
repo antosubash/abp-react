@@ -1,0 +1,281 @@
+/* ---------------- Avatars ---------------- */
+
+.comment-avatar {
+  --nuv-avatar-bg: color-mix(in oklab, var(--color-primary) 16%, var(--color-surface));
+  --nuv-avatar-fg: var(--color-primary);
+  flex: none;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-primary) 24%, transparent);
+}
+
+.comment-avatar--reply {
+  --nuv-avatar-bg: color-mix(in oklab, var(--app-accent) 16%, var(--color-surface));
+  --nuv-avatar-fg: var(--color-foreground);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--app-accent) 26%, transparent);
+}
+
+/* ---------------- Composer ---------------- */
+
+.comment-composer__form {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 3);
+}
+
+.comment-composer__avatar {
+  --nuv-avatar-bg: var(--color-primary);
+  --nuv-avatar-fg: var(--color-primary-foreground);
+  flex: none;
+  margin-block-start: calc(var(--spacing) * 6);
+}
+
+.comment-composer__main {
+  display: grid;
+  flex: 1;
+  gap: calc(var(--spacing) * 3);
+  min-inline-size: 0;
+}
+
+.comment-composer__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 2);
+}
+
+.comment-composer__count {
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- Public thread ---------------- */
+
+.page-comments {
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  inline-size: 100%;
+  max-inline-size: 48rem;
+  margin-inline: auto;
+}
+
+.page-comments__header {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.page-comments__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  flex: none;
+  border-radius: var(--radius-md);
+  color: var(--color-primary-foreground);
+  background: var(--app-gradient);
+  box-shadow: 0 10px 30px -12px var(--app-glow);
+}
+
+.page-comments__heading {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.page-comments__title {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+}
+
+.page-comments__signin {
+  --nuv-card-bg: color-mix(in oklab, var(--color-primary) 6%, var(--color-surface));
+  --nuv-card-border: color-mix(in oklab, var(--color-primary) 24%, var(--color-border));
+}
+
+.page-comments__signin-body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+}
+
+.page-comments__empty {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.page-comments__thread {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comment + .comment {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.page-comments__thread > .comment {
+  padding-block: calc(var(--spacing) * 5);
+}
+
+.comment__body {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 3);
+}
+
+@media (min-width: 40rem) {
+  .comment__body {
+    gap: calc(var(--spacing) * 4);
+  }
+}
+
+.comment__main {
+  display: grid;
+  flex: 1;
+  gap: calc(var(--spacing) * 1.5);
+  min-inline-size: 0;
+}
+
+.comment__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.comment__author {
+  font-weight: var(--font-weight-semibold);
+}
+
+.comment__dot,
+.comment__time {
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+}
+
+.comment__text {
+  line-height: var(--leading-relaxed);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment__actions {
+  margin-inline-start: calc(var(--spacing) * -3);
+}
+
+.comment__reply-form {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  margin-block-start: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--color-muted) 40%, transparent);
+}
+
+.comment__replies {
+  display: grid;
+  margin: calc(var(--spacing) * 3) 0 0;
+  padding: 0;
+  padding-inline-start: calc(var(--spacing) * 4);
+  list-style: none;
+  border-inline-start: 2px solid color-mix(in oklab, var(--color-primary) 22%, var(--color-border));
+}
+
+.comment--reply {
+  padding-block: calc(var(--spacing) * 3);
+}
+
+.comment--reply .comment__text {
+  font-size: var(--text-sm);
+}
+
+.comment__avatar-skeleton {
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  flex: none;
+}
+
+.comment__meta-skeleton {
+  inline-size: 35%;
+}
+
+.comment__line-skeleton {
+  inline-size: 70%;
+}
+
+/* ---------------- Admin list ---------------- */
+
+.comment-list__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+}
+
+.comment-list__search {
+  inline-size: 100%;
+}
+
+@media (min-width: 40rem) {
+  .comment-list__search {
+    inline-size: min(22rem, 100%);
+  }
+}
+
+.comment-list__text {
+  max-inline-size: 36ch;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.comment-list__author {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  white-space: nowrap;
+}
+
+.comment-list__date {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.comment-list__entity {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+}
+
+.comment-list__entity-id {
+  overflow: hidden;
+  max-inline-size: 12rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------------- Delete confirmation ---------------- */
+
+.comment-quote {
+  margin: 0;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-inline-start: 3px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--color-muted-foreground);
+  background: var(--color-muted);
+  overflow-wrap: anywhere;
+}

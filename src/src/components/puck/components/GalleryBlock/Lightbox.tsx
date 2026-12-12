@@ -1,8 +1,21 @@
 'use client'
 
-import Image from 'next/image'
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  Spinner,
+} from '@nuvui/react'
+import { cn } from '@/lib/utils'
 import { LightboxProps } from './LightboxProps'
+import './gallery-block.css'
 
 export const Lightbox = ({
   isOpen,
@@ -12,30 +25,21 @@ export const Lightbox = ({
   onNavigate,
   theme = 'light',
 }: LightboxProps) => {
-  const [isLoaded, setIsLoaded] = useState(false)
+  // The address of the picture that has finished loading.
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(null)
 
   const currentImage = images[currentIndex]
+  const isLoaded = loadedSrc === currentImage?.src
+  const hasPrevious = currentIndex > 0
+  const hasNext = currentIndex < images.length - 1
 
+  // The dialog closes on Escape and locks the page's scroll by itself.
+  // The arrow keys move between pictures.
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
-    }
+    if (!isOpen) return
 
-    return () => {
-      document.body.style.overflow = 'unset'
-    }
-  }, [isOpen])
-
-  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!isOpen) return
-
       switch (e.key) {
-        case 'Escape':
-          onClose()
-          break
         case 'ArrowLeft':
           e.preventDefault()
           onNavigate(Math.max(0, currentIndex - 1))
@@ -49,123 +53,96 @@ export const Lightbox = ({
 
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, currentIndex, images.length, onClose, onNavigate])
+  }, [isOpen, currentIndex, images.length, onNavigate])
 
-  if (!isOpen || !currentImage) return null
+  if (!currentImage) return null
 
-  const themeClasses = theme === 'dark' 
-    ? 'bg-black/95 text-white' 
-    : 'bg-white/95 text-gray-900'
+  const title = currentImage.caption || currentImage.alt || `Image ${currentIndex + 1}`
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-        onClick={onClose}
-      />
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose()
+      }}
+    >
+      <DialogContent
+        size="lg"
+        className="gallery-lightbox"
+        // "dark" keeps the viewer dark on a light page; "light" follows the site.
+        data-theme={theme === 'dark' ? 'dark' : undefined}
+      >
+        <DialogHeader>
+          <DialogTitle className="gallery-lightbox__title">{title}</DialogTitle>
+          <DialogDescription>
+            Image {currentIndex + 1} of {images.length}
+          </DialogDescription>
+        </DialogHeader>
 
-      {/* Lightbox content */}
-      <div className={`relative z-10 w-full h-full flex flex-col ${themeClasses}`}>
-        {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b border-gray-200/20">
-          <div className="flex items-center space-x-4">
-            <span className="text-sm font-medium">
-              {currentIndex + 1} of {images.length}
-            </span>
-            {currentImage.caption && (
-              <span className="text-sm opacity-80">{currentImage.caption}</span>
-            )}
-          </div>
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-gray-200/20 rounded-full transition-colors"
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-
-        {/* Image container */}
-        <div className="flex-1 flex items-center justify-center p-4 relative">
-          <div className="relative max-w-full max-h-full">
+        <DialogBody className="gallery-lightbox__body">
+          <div className="gallery-lightbox__stage" aria-busy={!isLoaded || undefined}>
             <Image
+              key={currentImage.src}
               src={currentImage.src}
               alt={currentImage.alt}
               width={currentImage.width || 1200}
               height={currentImage.height || 800}
-              className={`
-                max-w-full max-h-full object-contain
-                ${isLoaded ? 'opacity-100' : 'opacity-0'}
-                transition-opacity duration-300
-              `}
-              onLoad={() => setIsLoaded(true)}
+              sizes="(min-width: 64rem) 72rem, 100vw"
+              className={cn('gallery-lightbox__image', isLoaded && 'gallery-lightbox__image--loaded')}
+              onLoad={() => setLoadedSrc(currentImage.src)}
               priority
             />
-            
+
             {/* Loading indicator */}
-            {!isLoaded && (
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-300 border-t-blue-600" />
-              </div>
+            {!isLoaded && <Spinner size="lg" label="Loading image" className="gallery-lightbox__spinner" />}
+
+            {/* Navigation buttons */}
+            {hasPrevious && (
+              <Button
+                intent="secondary"
+                className="gallery-lightbox__nav gallery-lightbox__nav--previous"
+                onClick={() => onNavigate(currentIndex - 1)}
+                aria-label="Previous image"
+              >
+                <ChevronLeft size={20} aria-hidden="true" />
+              </Button>
+            )}
+
+            {hasNext && (
+              <Button
+                intent="secondary"
+                className="gallery-lightbox__nav gallery-lightbox__nav--next"
+                onClick={() => onNavigate(currentIndex + 1)}
+                aria-label="Next image"
+              >
+                <ChevronRight size={20} aria-hidden="true" />
+              </Button>
             )}
           </div>
 
-          {/* Navigation buttons */}
-          {currentIndex > 0 && (
-            <button
-              onClick={() => onNavigate(currentIndex - 1)}
-              className="absolute left-4 top-1/2 -translate-y-1/2 p-3 bg-black/50 hover:bg-black/70 text-white rounded-full transition-colors"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-          )}
-
-          {currentIndex < images.length - 1 && (
-            <button
-              onClick={() => onNavigate(currentIndex + 1)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 p-3 bg-black/50 hover:bg-black/70 text-white rounded-full transition-colors"
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          )}
-        </div>
-
-        {/* Thumbnails */}
-        {images.length > 1 && (
-          <div className="p-4 border-t border-gray-200/20">
-            <div className="flex space-x-2 overflow-x-auto">
+          {/* Thumbnails */}
+          {images.length > 1 && (
+            <div className="gallery-lightbox__thumbnails" role="group" aria-label="All images">
               {images.map((image, index) => (
                 <button
                   key={image.id}
+                  type="button"
                   onClick={() => onNavigate(index)}
-                  className={`
-                    flex-shrink-0 w-16 h-16 rounded overflow-hidden
-                    ${index === currentIndex 
-                      ? 'ring-2 ring-blue-500' 
-                      : 'opacity-60 hover:opacity-100'
-                    }
-                    transition-all duration-200
-                  `}
+                  className="gallery-lightbox__thumbnail"
+                  aria-label={
+                    image.alt || image.caption
+                      ? `Show image ${index + 1}: ${image.alt || image.caption}`
+                      : `Show image ${index + 1}`
+                  }
+                  aria-current={index === currentIndex ? 'true' : undefined}
                 >
-                  <Image
-                    src={image.src}
-                    alt={image.alt}
-                    width={64}
-                    height={64}
-                    className="w-full h-full object-cover"
-                  />
+                  <Image src={image.thumbnail || image.src} alt="" width={64} height={64} />
                 </button>
               ))}
             </div>
-          </div>
-        )}
-      </div>
-    </div>
+          )}
+        </DialogBody>
+      </DialogContent>
+    </Dialog>
   )
-} 
+}

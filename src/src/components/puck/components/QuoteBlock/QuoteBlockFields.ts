@@ -1,7 +1,7 @@
 export const QuoteBlockFields = {
   quote: {
     type: 'textarea' as const,
-    label: 'Quote Text',
+    label: 'Quote',
   },
   author: {
     type: 'text' as const,
@@ -9,7 +9,7 @@ export const QuoteBlockFields = {
   },
   source: {
     type: 'text' as const,
-    label: 'Source (e.g., book, speech, etc.)',
+    label: 'Source (book, talk, article...)',
   },
   style: {
     type: 'select' as const,
@@ -32,7 +32,7 @@ export const QuoteBlockFields = {
   },
   fontSize: {
     type: 'select' as const,
-    label: 'Font Size',
+    label: 'Text size',
     options: [
       { label: 'Small', value: 'sm' },
       { label: 'Base', value: 'base' },
@@ -44,7 +44,7 @@ export const QuoteBlockFields = {
   },
   fontWeight: {
     type: 'select' as const,
-    label: 'Font Weight',
+    label: 'Text weight',
     options: [
       { label: 'Normal', value: 'normal' },
       { label: 'Medium', value: 'medium' },
@@ -54,15 +54,15 @@ export const QuoteBlockFields = {
   },
   color: {
     type: 'text' as const,
-    label: 'Text Color (hex or CSS color)',
+    label: 'Text color (any CSS color; default follows the theme)',
   },
   backgroundColor: {
     type: 'text' as const,
-    label: 'Background Color (hex or CSS color)',
+    label: 'Background color (any CSS color; default follows the theme)',
   },
   borderColor: {
     type: 'text' as const,
-    label: 'Border Color (hex or CSS color)',
+    label: 'Accent color (any CSS color; default is the brand color)',
   },
   padding: {
     type: 'text' as const,
@@ -70,7 +70,7 @@ export const QuoteBlockFields = {
   },
   maxWidth: {
     type: 'select' as const,
-    label: 'Max Width',
+    label: 'Max width',
     options: [
       { label: 'Small', value: 'sm' },
       { label: 'Medium', value: 'md' },

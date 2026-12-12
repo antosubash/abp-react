@@ -1,10 +1,32 @@
 'use client'
 
+import type { CSSProperties } from 'react'
 import { useState } from 'react'
+import { ImageOff } from 'lucide-react'
+import {
+  Carousel,
+  CarouselContent,
+  CarouselDots,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  Empty,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from '@nuvui/react'
+import { cn } from '@/lib/utils'
 import { GalleryBlockProps } from './GalleryBlockProps'
 import { GalleryItem } from './GalleryItem'
 import { Lightbox } from './Lightbox'
 import type { GalleryItem as GalleryItemType } from './GalleryItemProps'
+import './gallery-block.css'
+
+/** Columns are whole numbers within the range each field allows. */
+const clampColumns = (value: number | undefined, fallback: number, max: number) => {
+  const n = Math.round(Number(value))
+  return Number.isFinite(n) && n >= 1 ? Math.min(n, max) : fallback
+}
 
 export const GalleryBlock = ({
   layout = 'grid',
@@ -18,203 +40,121 @@ export const GalleryBlock = ({
   lightbox = true,
   lightboxTheme = 'light',
   showCaptions = true,
-  showThumbnails = false,
   mobileColumns = 1,
   tabletColumns = 2,
-  lazyLoading = true,
   aspectRatio = 'auto',
-  imageQuality = 'medium',
 }: GalleryBlockProps) => {
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
 
   const handleImageClick = (item: GalleryItemType) => {
-    if (lightbox) {
-      const index = images.findIndex(img => img.id === item.id)
-      setCurrentImageIndex(index >= 0 ? index : 0)
-      setLightboxOpen(true)
-    }
+    const index = images.findIndex((img) => img.id === item.id)
+    setCurrentImageIndex(index >= 0 ? index : 0)
+    setLightboxOpen(true)
   }
 
-  const handleLightboxClose = () => {
-    setLightboxOpen(false)
-  }
+  // Pictures open in the lightbox only when it's turned on.
+  const onItemClick = lightbox ? handleImageClick : undefined
 
-  const handleLightboxNavigate = (index: number) => {
-    setCurrentImageIndex(index)
-  }
+  // Values the editor chose go in as variables; the stylesheet does the rest.
+  const blockStyle = {
+    padding,
+    '--gallery-block-gap': gap,
+    '--gallery-block-columns-mobile': clampColumns(mobileColumns, 1, 3),
+    '--gallery-block-columns-tablet': clampColumns(tabletColumns, 2, 4),
+    '--gallery-block-columns-desktop': clampColumns(columns, 3, 6),
+  } as CSSProperties
 
-  const getGridColumns = () => {
-    const getMobileCols = () => {
-      if (mobileColumns === 1) return 'grid-cols-1'
-      if (mobileColumns === 2) return 'grid-cols-2'
-      if (mobileColumns === 3) return 'grid-cols-3'
-      return 'grid-cols-1'
-    }
-    
-    const getTabletCols = () => {
-      if (tabletColumns === 1) return 'md:grid-cols-1'
-      if (tabletColumns === 2) return 'md:grid-cols-2'
-      if (tabletColumns === 3) return 'md:grid-cols-3'
-      if (tabletColumns === 4) return 'md:grid-cols-4'
-      return 'md:grid-cols-2'
-    }
-    
-    const getDesktopCols = () => {
-      if (columns === 1) return 'lg:grid-cols-1'
-      if (columns === 2) return 'lg:grid-cols-2'
-      if (columns === 3) return 'lg:grid-cols-3'
-      if (columns === 4) return 'lg:grid-cols-4'
-      if (columns === 5) return 'lg:grid-cols-5'
-      if (columns === 6) return 'lg:grid-cols-6'
-      return 'lg:grid-cols-3'
-    }
-    
-    return `${getMobileCols()} ${getTabletCols()} ${getDesktopCols()}`
-  }
-
-  const getGapClass = () => {
-    const gapValue = parseInt(gap)
-    if (gapValue <= 8) return 'gap-2'
-    if (gapValue <= 12) return 'gap-3'
-    if (gapValue <= 16) return 'gap-4'
-    if (gapValue <= 20) return 'gap-5'
-    if (gapValue <= 24) return 'gap-6'
-    if (gapValue <= 32) return 'gap-8'
-    return 'gap-4'
-  }
-
-  const getPaddingClass = () => {
-    const paddingValue = parseInt(padding)
-    if (paddingValue <= 8) return 'p-2'
-    if (paddingValue <= 12) return 'p-3'
-    if (paddingValue <= 16) return 'p-4'
-    if (paddingValue <= 20) return 'p-5'
-    if (paddingValue <= 24) return 'p-6'
-    if (paddingValue <= 32) return 'p-8'
-    return 'p-4'
+  const itemProps = {
+    onClick: onItemClick,
+    showCaption: showCaptions,
+    aspectRatio,
+    hoverEffect,
+    borderRadius,
+    shadow,
   }
 
   const renderGridLayout = () => (
-    <div className={`grid ${getGridColumns()} ${getGapClass()} ${getPaddingClass()}`}>
+    <div className="gallery-block__grid">
       {images.map((item) => (
-        <GalleryItem
-          key={item.id}
-          item={item}
-          onClick={handleImageClick}
-          showCaption={showCaptions}
-          aspectRatio={aspectRatio}
-          hoverEffect={hoverEffect}
-          borderRadius={borderRadius}
-          shadow={shadow}
-        />
+        <GalleryItem key={item.id} item={item} {...itemProps} />
       ))}
     </div>
   )
 
-  const renderMasonryLayout = () => {
-    const getColumnsClass = () => {
-      if (mobileColumns === 1 && tabletColumns === 2 && columns === 3) return 'columns-1 md:columns-2 lg:columns-3'
-      if (mobileColumns === 1 && tabletColumns === 2 && columns === 4) return 'columns-1 md:columns-2 lg:columns-4'
-      if (mobileColumns === 1 && tabletColumns === 3 && columns === 4) return 'columns-1 md:columns-3 lg:columns-4'
-      if (mobileColumns === 2 && tabletColumns === 3 && columns === 4) return 'columns-2 md:columns-3 lg:columns-4'
-      return 'columns-1 md:columns-2 lg:columns-3' // default
-    }
-
-    return (
-      <div className={`${getColumnsClass()} ${getGapClass()} ${getPaddingClass()}`}>
-        {images.map((item) => (
-          <div key={item.id} className="break-inside-avoid mb-4">
-            <GalleryItem
-              item={item}
-              onClick={handleImageClick}
-              showCaption={showCaptions}
-              aspectRatio={aspectRatio}
-              hoverEffect={hoverEffect}
-              borderRadius={borderRadius}
-              shadow={shadow}
-            />
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  const renderCarouselLayout = () => (
-    <div className={`${getPaddingClass()} overflow-hidden`}>
-      <div className="flex space-x-4 overflow-x-auto scrollbar-hide">
-        {images.map((item) => (
-          <div key={item.id} className="flex-shrink-0 w-80">
-            <GalleryItem
-              item={item}
-              onClick={handleImageClick}
-              showCaption={showCaptions}
-              aspectRatio={aspectRatio}
-              hoverEffect={hoverEffect}
-              borderRadius={borderRadius}
-              shadow={shadow}
-            />
-          </div>
-        ))}
-      </div>
+  const renderMasonryLayout = () => (
+    <div className="gallery-block__masonry">
+      {images.map((item) => (
+        <div key={item.id} className="gallery-block__masonry-item">
+          <GalleryItem item={item} {...itemProps} />
+        </div>
+      ))}
     </div>
   )
 
-  const renderSlideshowLayout = () => (
-    <div className={`${getPaddingClass()} relative`}>
-      {images.length > 0 && (
-        <div className="relative">
-          <GalleryItem
-            item={images[currentImageIndex]}
-            onClick={handleImageClick}
-            showCaption={showCaptions}
-            aspectRatio={aspectRatio}
-            hoverEffect={hoverEffect}
-            borderRadius={borderRadius}
-            shadow={shadow}
-          />
-          
-          {images.length > 1 && (
-            <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-2">
-              {images.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentImageIndex(index)}
-                  className={`w-3 h-3 rounded-full transition-colors ${
-                    index === currentImageIndex ? 'bg-white' : 'bg-white/50'
-                  }`}
-                />
-              ))}
-            </div>
-          )}
+  // A row of pictures that slides sideways, several in view.
+  const renderCarouselLayout = () => (
+    <Carousel aria-label="Image gallery" className="gallery-block__carousel" options={{ align: 'start' }}>
+      <CarouselContent>
+        {images.map((item) => (
+          <CarouselItem key={item.id}>
+            <GalleryItem item={item} {...itemProps} />
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      {images.length > 1 && (
+        <div className="gallery-block__controls">
+          <CarouselDots className="gallery-block__dots" />
+          <div className="gallery-block__arrows">
+            <CarouselPrevious aria-label="Previous images" />
+            <CarouselNext aria-label="Next images" />
+          </div>
         </div>
       )}
-    </div>
+    </Carousel>
+  )
+
+  // One large picture at a time.
+  const renderSlideshowLayout = () => (
+    <Carousel
+      aria-label="Image slideshow"
+      className="gallery-block__slideshow"
+      index={currentImageIndex}
+      onIndexChange={setCurrentImageIndex}
+    >
+      <CarouselContent>
+        {images.map((item) => (
+          <CarouselItem key={item.id}>
+            <GalleryItem item={item} {...itemProps} />
+          </CarouselItem>
+        ))}
+      </CarouselContent>
+      {images.length > 1 && (
+        <div className="gallery-block__controls">
+          <CarouselPrevious aria-label="Previous image" />
+          <CarouselDots className="gallery-block__dots" />
+          <CarouselNext aria-label="Next image" />
+        </div>
+      )}
+    </Carousel>
   )
 
   const renderListLayout = () => (
-    <div className={`space-y-4 ${getPaddingClass()}`}>
+    <ul className="gallery-block__list">
       {images.map((item) => (
-        <div key={item.id} className="flex space-x-4">
-          <div className="w-32 flex-shrink-0">
-            <GalleryItem
-              item={item}
-              onClick={handleImageClick}
-              showCaption={false}
-              aspectRatio="square"
-              hoverEffect={hoverEffect}
-              borderRadius={borderRadius}
-              shadow={shadow}
-            />
+        <li key={item.id} className="gallery-block__row">
+          <div className="gallery-block__thumb">
+            <GalleryItem {...itemProps} item={item} showCaption={false} aspectRatio="square" />
           </div>
           {showCaptions && item.caption && (
-            <div className="flex-1 flex items-center">
-              <p className="text-gray-700">{item.caption}</p>
+            <div className="gallery-block__row-text">
+              <p className="gallery-block__row-caption">{item.caption}</p>
+              {item.alt && item.alt !== item.caption && <p className="gallery-block__row-alt">{item.alt}</p>}
             </div>
           )}
-        </div>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 
   const renderLayout = () => {
@@ -234,26 +174,32 @@ export const GalleryBlock = ({
 
   if (!images || images.length === 0) {
     return (
-      <div className={`${getPaddingClass()} text-center text-gray-500`}>
-        <p>No images to display</p>
+      <div className="gallery-block" style={blockStyle}>
+        <Empty>
+          <EmptyMedia>
+            <ImageOff size={22} aria-hidden="true" />
+          </EmptyMedia>
+          <EmptyTitle>No images to display</EmptyTitle>
+          <EmptyDescription>Add images in the block&apos;s settings to build this gallery.</EmptyDescription>
+        </Empty>
       </div>
     )
   }
 
   return (
-    <div className="w-full">
+    <div className={cn('gallery-block', `gallery-block--${layout}`)} style={blockStyle}>
       {renderLayout()}
-      
+
       {lightbox && (
         <Lightbox
           isOpen={lightboxOpen}
-          onClose={handleLightboxClose}
+          onClose={() => setLightboxOpen(false)}
           images={images}
           currentIndex={currentImageIndex}
-          onNavigate={handleLightboxNavigate}
+          onNavigate={setCurrentImageIndex}
           theme={lightboxTheme}
         />
       )}
     </div>
   )
-} 
+}

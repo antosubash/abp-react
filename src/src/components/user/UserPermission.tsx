@@ -1,5 +1,9 @@
-import { useRouter } from 'next/navigation'
+'use client'
+
 import { IdentityUserUpdateDto } from '@/client'
+import { Button } from '@nuvui/react'
+import { ShieldCheck } from 'lucide-react'
+import Link from 'next/link'
 
 type UserPermissionProps = {
   userDto: IdentityUserUpdateDto
@@ -7,20 +11,14 @@ type UserPermissionProps = {
   onDismiss: () => void
 }
 
-export const UserPermission = ({ userDto, userId, onDismiss }: UserPermissionProps) => {
-  const router = useRouter()
-  
-  const handleOpenPermissions = () => {
-    router.push(`/admin/permissions/user/${userDto.userName}`)
-    onDismiss()
-  }
-  
+/** A link to the permissions page of one user. */
+export const UserPermission = ({ userDto, onDismiss }: UserPermissionProps) => {
   return (
-    <button
-      onClick={handleOpenPermissions}
-      className="w-full text-left px-4 py-2 text-sm hover:bg-accent hover:text-accent-foreground rounded-md transition-colors"
-    >
-      Manage Permissions
-    </button>
+    <Button asChild intent="ghost">
+      <Link href={`/admin/permissions/user/${userDto.userName}`} onClick={onDismiss}>
+        <ShieldCheck size={16} aria-hidden />
+        Manage permissions
+      </Link>
+    </Button>
   )
 }

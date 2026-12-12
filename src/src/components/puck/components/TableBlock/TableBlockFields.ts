@@ -1,15 +1,15 @@
 export const TableBlockFields = {
   data: {
     type: 'textarea' as const,
-    label: 'Table Data (CSV format - comma separated values, new lines for rows)',
+    label: 'Rows (one row per line, commas between cells)',
   },
   headers: {
     type: 'text' as const,
-    label: 'Headers (comma separated)',
+    label: 'Column headings (comma-separated)',
   },
   style: {
     type: 'select' as const,
-    label: 'Table Style',
+    label: 'Table style',
     options: [
       { label: 'Default', value: 'default' },
       { label: 'Striped', value: 'striped' },
@@ -19,7 +19,7 @@ export const TableBlockFields = {
   },
   alignment: {
     type: 'select' as const,
-    label: 'Text Alignment',
+    label: 'Text alignment',
     options: [
       { label: 'Left', value: 'left' },
       { label: 'Center', value: 'center' },
@@ -28,7 +28,7 @@ export const TableBlockFields = {
   },
   fontSize: {
     type: 'select' as const,
-    label: 'Font Size',
+    label: 'Text size',
     options: [
       { label: 'Small', value: 'sm' },
       { label: 'Base', value: 'base' },
@@ -37,7 +37,7 @@ export const TableBlockFields = {
   },
   maxWidth: {
     type: 'select' as const,
-    label: 'Max Width',
+    label: 'Max width',
     options: [
       { label: 'Small', value: 'sm' },
       { label: 'Medium', value: 'md' },
@@ -48,30 +48,30 @@ export const TableBlockFields = {
   },
   padding: {
     type: 'text' as const,
-    label: 'Cell Padding (CSS value)',
+    label: 'Cell padding (CSS value, e.g. 12px or 8px 16px)',
   },
   borderColor: {
     type: 'text' as const,
-    label: 'Border Color (hex or CSS color)',
+    label: 'Line color (any CSS color; default follows the theme)',
   },
   headerBackgroundColor: {
     type: 'text' as const,
-    label: 'Header Background Color (hex or CSS color)',
+    label: 'Heading background (any CSS color; default follows the theme)',
   },
   headerTextColor: {
     type: 'text' as const,
-    label: 'Header Text Color (hex or CSS color)',
+    label: 'Heading text color (any CSS color; default follows the theme)',
   },
   rowBackgroundColor: {
     type: 'text' as const,
-    label: 'Row Background Color (hex or CSS color)',
+    label: 'Row background (any CSS color; default follows the theme)',
   },
   rowTextColor: {
     type: 'text' as const,
-    label: 'Row Text Color (hex or CSS color)',
+    label: 'Row text color (any CSS color; default follows the theme)',
   },
   stripedRowColor: {
     type: 'text' as const,
-    label: 'Striped Row Color (hex or CSS color)',
+    label: 'Stripe color (any CSS color; default follows the theme)',
   },
 } 

@@ -1,0 +1,162 @@
+/* Puck Quote block. Colors and padding an editor typed arrive as inline values. */
+
+.puck-quote {
+  padding: calc(var(--spacing) * 4);
+}
+
+.puck-quote__figure {
+  --puck-quote-accent-color: var(--puck-quote-accent, var(--color-primary));
+  position: relative;
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  inline-size: 100%;
+  max-inline-size: var(--puck-quote-width, 32rem);
+  margin: 0 auto;
+  color: var(--puck-quote-fg, var(--color-foreground));
+  background: var(--puck-quote-bg, color-mix(in oklab, var(--puck-quote-accent-color) 5%, var(--color-surface)));
+  border-radius: var(--radius-xl);
+  font-size: var(--puck-quote-size, var(--text-lg));
+  font-weight: var(--puck-quote-weight, var(--font-weight-medium));
+  text-align: var(--puck-quote-align, start);
+}
+
+/* Default: an accent bar on the start side. */
+.puck-quote--default {
+  border-start-start-radius: var(--radius-sm);
+  border-end-start-radius: var(--radius-sm);
+  border-inline-start: 4px solid var(--puck-quote-accent-color);
+  font-style: italic;
+}
+
+/* Large: a statement in the display face. */
+.puck-quote--large {
+  border-inline-start: 4px solid var(--puck-quote-accent-color);
+  border-start-start-radius: var(--radius-sm);
+  border-end-start-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+  font-weight: var(--font-weight-semibold);
+  font-style: italic;
+  letter-spacing: -0.02em;
+  line-height: var(--leading-snug);
+}
+
+.puck-quote--minimal {
+  background: transparent;
+  font-style: italic;
+}
+
+.puck-quote--bordered {
+  border: 1px solid color-mix(in oklab, var(--puck-quote-accent-color) 55%, transparent);
+  box-shadow: var(--app-shadow-card), 0 18px 50px -24px color-mix(in oklab, var(--puck-quote-accent-color) 45%, transparent);
+  font-style: italic;
+}
+
+/* Alignment */
+.puck-quote--align-center {
+  --puck-quote-align: center;
+  justify-items: center;
+}
+.puck-quote--align-right {
+  --puck-quote-align: end;
+  justify-items: end;
+}
+
+/* Widths */
+.puck-quote--width-sm {
+  --puck-quote-width: 24rem;
+}
+.puck-quote--width-md {
+  --puck-quote-width: 28rem;
+}
+.puck-quote--width-lg {
+  --puck-quote-width: 32rem;
+}
+.puck-quote--width-xl {
+  --puck-quote-width: 36rem;
+}
+.puck-quote--width-full {
+  --puck-quote-width: 100%;
+}
+
+/* Sizes */
+.puck-quote--size-sm {
+  --puck-quote-size: var(--text-sm);
+}
+.puck-quote--size-base {
+  --puck-quote-size: var(--text-base);
+}
+.puck-quote--size-lg {
+  --puck-quote-size: var(--text-lg);
+}
+.puck-quote--size-xl {
+  --puck-quote-size: var(--text-xl);
+}
+.puck-quote--size-2xl {
+  --puck-quote-size: var(--text-2xl);
+}
+.puck-quote--size-3xl {
+  --puck-quote-size: clamp(1.6rem, 1.3rem + 1vw, 1.875rem);
+}
+
+/* Weights */
+.puck-quote--weight-normal {
+  --puck-quote-weight: var(--font-weight-normal);
+}
+.puck-quote--weight-medium {
+  --puck-quote-weight: var(--font-weight-medium);
+}
+.puck-quote--weight-semibold {
+  --puck-quote-weight: var(--font-weight-semibold);
+}
+.puck-quote--weight-bold {
+  --puck-quote-weight: var(--font-weight-bold);
+}
+
+.puck-quote__mark {
+  color: var(--puck-quote-accent-color);
+  opacity: 0.85;
+}
+
+.puck-quote__text {
+  margin: 0;
+  line-height: var(--leading-relaxed);
+}
+
+.puck-quote--large .puck-quote__text {
+  line-height: var(--leading-snug);
+}
+
+.puck-quote__attribution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-style: normal;
+  font-weight: var(--font-weight-normal);
+  letter-spacing: normal;
+  color: color-mix(in oklab, currentColor 72%, transparent);
+}
+
+.puck-quote--align-center .puck-quote__attribution {
+  justify-content: center;
+}
+
+.puck-quote__dash {
+  inline-size: 1.5rem;
+  block-size: 2px;
+  border-radius: var(--radius-full);
+  background: var(--puck-quote-accent-color);
+}
+
+.puck-quote__author {
+  font-weight: var(--font-weight-semibold);
+  color: var(--puck-quote-fg, var(--color-foreground));
+}
+
+.puck-quote__source {
+  font-style: italic;
+}

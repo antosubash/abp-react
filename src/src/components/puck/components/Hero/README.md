@@ -1,183 +1,83 @@
-# Enhanced Hero Component
+# Hero
 
-A modern, responsive, and highly customizable Hero component for Puck CMS with advanced features and beautiful animations. Built with Tailwind CSS for optimal performance and maintainability.
+A full-width opening section for Puck pages: a title, a line of copy and up to two calls to action, over a solid color, a gradient or a picture.
 
-## Features
+The block is built on nuvui. The calls to action are nuvui `Button`s rendered as links (`<Button asChild><a href>`), and the look lives in `hero.css` as BEM classes (`.puck-hero`, `.puck-hero__title`, ...) that read the app's theme tokens, so the block follows light and dark mode and the brand.
 
-### 🎨 **Visual Design**
-- **Background Options**: Solid colors, gradients, or background images
-- **Overlay Support**: Customizable overlays for background images
-- **Shadow Effects**: Multiple shadow levels (sm, md, lg, xl)
-- **Border Radius**: Customizable border radius
-- **Typography**: Multiple title and subtitle sizes
+## Presets
 
-### 🎯 **Content Customization**
-- **Text Alignment**: Left, center, or right alignment
-- **Title & Subtitle**: Customizable text content and sizes
-- **Multiple Buttons**: Primary and secondary button support
-- **Button Styles**: Primary, secondary, outline, and ghost styles
+A preset sets the colors, the gradient and the button styles the editor didn't change.
 
-### 🎬 **Animations**
-- **Fade In**: Smooth fade-in animation
-- **Slide Up**: Content slides up from bottom
-- **Slide Down**: Content slides down from top
-- **None**: No animation
+| Preset | Look |
+| --- | --- |
+| `default` | Aurora: violet, magenta and cyan light over the page color, with a faint grid. Follows light and dark mode. |
+| `modern-gradient` | A band in the brand gradient. |
+| `dark-professional` | Always dark (`data-theme="dark"` on the section), with a soft violet glow. |
+| `light-clean` | Always light (`data-theme="light"`). |
+| `bold-bright` | A warm band from the danger to the warning color. |
+| `minimal` | The muted surface, outline buttons. |
 
-### 📱 **Responsive Design**
-- **Mobile-First**: Optimized for all screen sizes
-- **Flexible Layout**: Adapts to different content lengths
-- **Touch-Friendly**: Optimized for mobile interactions
-
-### ♿ **Accessibility**
-- **ARIA Labels**: Proper accessibility attributes
-- **Semantic HTML**: Uses appropriate HTML elements
-- **Keyboard Navigation**: Full keyboard support
-- **Screen Reader Friendly**: Proper heading structure
+Colors typed into the fields (`backgroundColor`, `textColor`, `gradientColors`, `backgroundOverlay`) are content and are applied as they are, any CSS color included, such as `var(--color-primary)`. A stored value equal to one of the old built-in defaults (`#0f172a`, `#ffffff`, `#667eea, #764ba2, #f093fb`, ...) counts as "not set", so pages saved before the theme existed pick up the preset's theme colors.
 
 ## Props
 
 | Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `title` | `string` | `'Welcome to Our Site'` | Main heading text |
-| `subtitle` | `string` | `'Discover amazing content...'` | Subtitle text |
-| `backgroundColor` | `string` | `'#1f2937'` | Background color (hex or CSS) |
-| `backgroundImage` | `string` | `''` | Background image URL |
-| `backgroundOverlay` | `string` | `'rgba(0, 0, 0, 0.4)'` | Overlay color for background |
-| `textColor` | `string` | `'#ffffff'` | Text color |
-| `showButton` | `boolean` | `true` | Show primary button |
-| `buttonText` | `string` | `'Get Started'` | Primary button text |
-| `buttonLink` | `string` | `'#'` | Primary button link |
-| `buttonStyle` | `'primary' \| 'secondary' \| 'outline' \| 'ghost'` | `'primary'` | Primary button style |
-| `showSecondaryButton` | `boolean` | `false` | Show secondary button |
-| `secondaryButtonText` | `string` | `'Learn More'` | Secondary button text |
-| `secondaryButtonLink` | `string` | `'#'` | Secondary button link |
-| `secondaryButtonStyle` | `'primary' \| 'secondary' \| 'outline' \| 'ghost'` | `'outline'` | Secondary button style |
-| `alignment` | `'left' \| 'center' \| 'right'` | `'center'` | Content alignment |
-| `minHeight` | `string` | `'500px'` | Minimum height |
-| `padding` | `string` | `'80px 24px'` | Padding |
-| `titleSize` | `'small' \| 'medium' \| 'large' \| 'xl'` | `'large'` | Title font size |
-| `subtitleSize` | `'small' \| 'medium' \| 'large'` | `'medium'` | Subtitle font size |
-| `showGradient` | `boolean` | `false` | Enable gradient background |
-| `gradientDirection` | `string` | `'to-r'` | Gradient direction |
-| `gradientColors` | `string` | `'#667eea, #764ba2'` | Gradient colors (comma-separated) |
-| `animation` | `'none' \| 'fade-in' \| 'slide-up' \| 'slide-down'` | `'fade-in'` | Animation type |
-| `borderRadius` | `string` | `'0px'` | Border radius |
-| `shadow` | `'none' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'lg'` | Shadow level |
+| --- | --- | --- | --- |
+| `preset` | `'default' \| 'modern-gradient' \| 'dark-professional' \| 'light-clean' \| 'bold-bright' \| 'minimal'` | `'default'` | The look |
+| `title` | `string` | | The heading (an `h1`) |
+| `subtitle` | `string` | | The line under it |
+| `backgroundColor` | `string` | preset | Background without a gradient |
+| `backgroundImage` | `string` | `''` | Picture behind the content, with a scrim so the copy stays readable |
+| `backgroundOverlay` | `string` | preset | Color laid over the picture or gradient |
+| `textColor` | `string` | preset | Text color |
+| `showButton` | `boolean` | `true` | Show the primary call to action |
+| `buttonText` / `buttonLink` | `string` | `'Get Started'` / `'#'` | Its label and address |
+| `buttonStyle` | `'primary' \| 'secondary' \| 'outline' \| 'ghost'` | preset | Its style |
+| `showSecondaryButton` | `boolean` | `true` | Show the second call to action |
+| `secondaryButtonText` / `secondaryButtonLink` | `string` | `'Learn More'` / `'#'` | Its label and address |
+| `secondaryButtonStyle` | `'primary' \| 'secondary' \| 'outline' \| 'ghost'` | preset | Its style |
+| `alignment` | `'left' \| 'center' \| 'right'` | `'center'` | Where the content sits |
+| `minHeight` | `string` | `'600px'` | Least height |
+| `padding` | `string` | `'100px 24px'` | Space around the content |
+| `titleSize` | `'small' \| 'medium' \| 'large' \| 'xl'` | `'xl'` | Fluid title size, set in `--font-display` |
+| `subtitleSize` | `'small' \| 'medium' \| 'large'` | `'large'` | Fluid subtitle size |
+| `showGradient` | `boolean` | preset | Use the gradient background |
+| `gradientDirection` | `'to-r' \| 'to-l' \| 'to-t' \| 'to-b' \| 'to-tr' \| 'to-tl' \| 'to-br' \| 'to-bl'` | preset | Gradient direction |
+| `gradientColors` | `string` | preset | Comma-separated colors of the gradient |
+| `animation` | `'none' \| 'fade-in' \| 'slide-up' \| 'slide-down'` | `'fade-in'` | Entrance of the content, only when the visitor allows motion |
+| `borderRadius` | `string` | `'0px'` | Corner radius |
+| `shadow` | `'none' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'` | preset | Shadow, from the theme's shadow tokens |
 
-## Usage Examples
+## Examples
 
-### Basic Hero
 ```tsx
-<Hero
-  title="Welcome to Our Platform"
-  subtitle="Discover amazing features"
-  backgroundColor="#1f2937"
-  textColor="#ffffff"
-  showButton={true}
-  buttonText="Get Started"
-  buttonLink="/signup"
-/>
-```
+<Hero title="Ship faster" subtitle="Everything your team needs." />
 
-### Gradient Hero with Two Buttons
-```tsx
 <Hero
-  title="Modern Design"
-  subtitle="Beautiful gradient backgrounds"
-  showGradient={true}
-  gradientDirection="to-r"
-  gradientColors="#667eea, #764ba2"
-  showButton={true}
-  buttonText="Get Started"
-  showSecondaryButton={true}
-  secondaryButtonText="Learn More"
+  preset="modern-gradient"
+  title="Modern and vibrant"
   secondaryButtonStyle="outline"
   animation="slide-up"
 />
-```
 
-### Background Image Hero
-```tsx
 <Hero
-  title="Hero with Background"
-  subtitle="Stunning visual impact"
-  backgroundImage="https://example.com/image.jpg"
-  backgroundOverlay="rgba(0, 0, 0, 0.5)"
-  showButton={true}
-  buttonText="View Gallery"
-  titleSize="xl"
-  animation="fade-in"
-  borderRadius="16px"
-/>
-```
-
-### Left-Aligned Hero
-```tsx
-<Hero
-  title="Personal Touch"
-  subtitle="More intimate feel"
-  backgroundColor="#2d3748"
+  title="Over a picture"
+  backgroundImage="https://example.com/cover.jpg"
   alignment="left"
-  padding="100px 48px"
-  buttonStyle="primary"
-  animation="slide-down"
+  borderRadius="24px"
+/>
+
+<Hero
+  title="Your own colors"
+  backgroundColor="var(--color-primary)"
+  textColor="var(--color-primary-foreground)"
+  showGradient={false}
 />
 ```
 
-## Button Styles
+## Accessibility
 
-### Primary
-- Solid background with hover effects
-- Best for main call-to-action
-
-### Secondary
-- Alternative solid style
-- Good for secondary actions
-
-### Outline
-- Transparent with border
-- Subtle but visible
-
-### Ghost
-- Minimal styling
-- Clean and modern
-
-## Responsive Behavior
-
-- **Desktop**: Full-size typography and horizontal button layout
-- **Tablet**: Slightly reduced typography, buttons remain horizontal
-- **Mobile**: Significantly reduced typography, buttons stack vertically
-
-## Browser Support
-
-- Chrome 60+
-- Firefox 55+
-- Safari 12+
-- Edge 79+
-
-## Performance
-
-- CSS-only animations for smooth performance
-- Optimized Tailwind CSS with minimal reflows
-- Efficient class generation with `clsx` and `tailwind-merge`
-- Lazy loading support for background images
-- Utility-first CSS approach for better performance
-
-## Tailwind CSS Integration
-
-This component is built entirely with Tailwind CSS utilities, providing:
-
-- **Consistent Design System**: Uses Tailwind's design tokens for colors, spacing, and typography
-- **Responsive Design**: Built-in responsive utilities for all screen sizes
-- **Performance**: Only includes the CSS classes that are actually used
-- **Maintainability**: Easy to customize using Tailwind's utility classes
-- **Dark Mode Support**: Compatible with Tailwind's dark mode utilities
-
-## Accessibility Features
-
-- Proper heading hierarchy (h1 for title)
-- ARIA labels for buttons and sections
-- Keyboard navigation support
-- Screen reader friendly structure
-- High contrast support
-- Focus indicators for interactive elements 
+- The section is named by its title (`aria-labelledby`).
+- The calls to action are real links, so they can be opened in a new tab and are announced as links.
+- Animations run only inside `prefers-reduced-motion: no-preference`.
+- On phones the calls to action stack and fill the width, with 44 pixel touch targets from nuvui.

@@ -1,437 +1,399 @@
-@import 'tailwindcss';
-@import 'tw-animate-css';
-@import '@measured/puck/dist/index.css';
-
-/* Custom utilities */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
-}
-
-@custom-variant dark (&:is(.dark *));
-
-@theme {
-  --font-sans:
-    var(--font-sans), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-    'Segoe UI Symbol', 'Noto Color Emoji';
-
-  --color-border: hsl(var(--border));
-  --color-input: hsl(var(--input));
-  --color-ring: hsl(var(--ring));
-  --color-background: hsl(var(--background));
-  --color-foreground: hsl(var(--foreground));
-
-  --color-primary: hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-
-  --color-secondary: hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-
-  --color-destructive: hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-
-  --color-muted: hsl(var(--muted));
-  --color-muted-foreground: hsl(var(--muted-foreground));
-
-  --color-accent: hsl(var(--accent));
-  --color-accent-foreground: hsl(var(--accent-foreground));
-
-  --color-popover: hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-
-  --color-card: hsl(var(--card));
-  --color-card-foreground: hsl(var(--card-foreground));
-
-  --radius-lg: var(--radius);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-sm: calc(var(--radius) - 4px);
-
-  --animate-accordion-down: accordion-down 0.2s ease-out;
-  --animate-accordion-up: accordion-up 0.2s ease-out;
-  --animate-fade-in: fade-in 0.8s ease-out;
-  --animate-slide-up: slide-up 0.8s ease-out;
-  --animate-slide-down: slide-down 0.8s ease-out;
-
-  @keyframes accordion-down {
-    from {
-      height: 0;
-    }
-    to {
-      height: var(--radix-accordion-content-height);
-    }
-  }
-  @keyframes accordion-up {
-    from {
-      height: var(--radix-accordion-content-height);
-    }
-    to {
-      height: 0;
-    }
-  }
-  @keyframes fade-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
-  @keyframes slide-up {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  @keyframes slide-down {
-    from {
-      opacity: 0;
-      transform: translateY(-30px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-}
-
-@utility container {
-  margin-inline: auto;
-  padding-inline: 2rem;
-  @media (width >= --theme(--breakpoint-sm)) {
-    max-width: none;
-  }
-  @media (width >= 1400px) {
-    max-width: 1400px;
-  }
-}
-
 /*
-  The default border color has changed to `currentcolor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
+ * AbpReact design system, on top of nuvui.
+ *
+ * nuvui's own CSS lives in the cascade layers `tokens`, `base` and `components`.
+ * Everything here is unlayered on purpose: an unlayered rule beats every
+ * layered one, so the brand below replaces nuvui's default theme without
+ * heavier selectors or !important.
+ *
+ * Shared layout primitives (.stack, .cluster, .grid-auto, .form-grid, ...) are
+ * defined at the end of this file. Screen-specific CSS lives in a BEM-named
+ * .css file next to the component that uses it.
+ */
 
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
-  }
+/* ------------------------------------------------------------------ */
+/* Brand: "Aurora", violet with cyan and magenta light                 */
+/* ------------------------------------------------------------------ */
+
+:root,
+[data-theme='light'] {
+  --color-background: oklch(98.6% 0.006 285);
+  --color-foreground: oklch(19% 0.035 285);
+  --color-surface: oklch(100% 0 0);
+  --color-surface-foreground: oklch(19% 0.035 285);
+  --color-muted: oklch(95.6% 0.012 285);
+  --color-muted-foreground: oklch(46% 0.035 285);
+  --color-primary: oklch(51% 0.245 287);
+  --color-primary-foreground: oklch(100% 0 0);
+  --color-ring: oklch(51% 0.245 287);
+  --color-border: oklch(91.5% 0.016 285);
+  --color-border-strong: oklch(58% 0.035 285);
+  --color-overlay: oklch(19% 0.035 285 / 0.45);
+
+  /* App-only brand tokens, each with a light and a dark value. */
+  --app-accent: oklch(56% 0.13 215);
+  --app-accent-2: oklch(57% 0.22 345);
+  --app-glow: oklch(51% 0.245 287 / 0.16);
+  --app-glass: oklch(100% 0 0 / 0.72);
+  --app-hairline: oklch(19% 0.035 285 / 0.08);
+  --app-grid-line: oklch(19% 0.035 285 / 0.05);
+  --app-code-bg: oklch(96.5% 0.012 285);
 }
 
-/* Prose styling for page content */
-.prose {
-  @apply text-foreground;
+[data-theme='dark'] {
+  --color-background: oklch(13.2% 0.024 283);
+  --color-foreground: oklch(96.8% 0.008 285);
+  --color-surface: oklch(17.6% 0.03 283);
+  --color-surface-foreground: oklch(96.8% 0.008 285);
+  --color-muted: oklch(22.5% 0.032 283);
+  --color-muted-foreground: oklch(73% 0.028 285);
+  --color-primary: oklch(75% 0.155 292);
+  --color-primary-foreground: oklch(15% 0.035 285);
+  --color-ring: oklch(75% 0.155 292);
+  --color-border: oklch(26.5% 0.032 283);
+  --color-border-strong: oklch(56% 0.035 285);
+  --color-overlay: oklch(8% 0.02 283 / 0.72);
+
+  --app-accent: oklch(83% 0.125 205);
+  --app-accent-2: oklch(73% 0.185 345);
+  --app-glow: oklch(75% 0.155 292 / 0.22);
+  --app-glass: oklch(17.6% 0.03 283 / 0.66);
+  --app-hairline: oklch(100% 0 0 / 0.07);
+  --app-grid-line: oklch(100% 0 0 / 0.04);
+  --app-code-bg: oklch(10.5% 0.02 283);
 }
-
-.prose h1 {
-  @apply text-foreground mb-4 text-2xl font-bold;
-}
-
-.prose h2 {
-  @apply text-foreground mb-3 text-xl font-semibold;
-}
-
-.prose h3 {
-  @apply text-foreground mb-2 text-lg font-medium;
-}
-
-.prose p {
-  @apply text-foreground mb-4;
-}
-
-.prose ul {
-  @apply text-foreground mb-4 list-inside list-disc;
-}
-
-.prose ol {
-  @apply text-foreground mb-4 list-inside list-decimal;
-}
-
-.prose li {
-  @apply text-foreground mb-1;
-}
-
-.prose a {
-  @apply text-primary hover:underline;
-}
-
-.prose blockquote {
-  @apply border-muted text-muted-foreground border-l-4 pl-4 italic;
-}
-
-.prose code {
-  @apply bg-muted rounded px-1 py-0.5 font-mono text-sm;
-}
-
-.prose pre {
-  @apply bg-muted overflow-x-auto rounded p-4;
-}
-
-.prose img {
-  @apply h-auto max-w-full rounded;
-}
-
-.prose table {
-  @apply border-border w-full border-collapse border;
-}
-
-.prose th,
-.prose td {
-  @apply border-border border p-2 text-left;
-}
-
-.prose th {
-  @apply bg-muted font-semibold;
-}
-
-/* Puck Editor Custom Styles */
-.puck-editor {
-  @apply bg-background text-foreground h-full;
-}
-
-.puck-editor .puck {
-  @apply h-full;
-}
-
-.puck-editor .puck-canvas {
-  @apply h-full;
-}
-
-.puck-editor .puck-sidebar {
-  @apply bg-card border-border;
-}
-
-.puck-editor .puck-sidebar-header {
-  @apply bg-card text-card-foreground;
-}
-
-.puck-editor .puck-component-list {
-  @apply bg-card;
-}
-
-.puck-editor .puck-component-item {
-  @apply hover:bg-muted border-border;
-}
-
-.puck-editor .puck-field {
-  @apply bg-background text-foreground border-border;
-}
-
-.puck-editor .puck-field input,
-.puck-editor .puck-field textarea,
-.puck-editor .puck-field select {
-  @apply bg-background text-foreground border-border;
-}
-
-.puck-editor .puck-field input:focus,
-.puck-editor .puck-field textarea:focus,
-.puck-editor .puck-field select:focus {
-  @apply ring-ring border-ring;
-}
-
-.puck-editor .puck-button {
-  @apply bg-primary text-primary-foreground hover:bg-primary/90;
-}
-
-.puck-editor .puck-button-secondary {
-  @apply bg-secondary text-secondary-foreground hover:bg-secondary/90;
-}
-
-.puck-editor .puck-button-outline {
-  @apply bg-background text-foreground border-border hover:bg-muted border;
-}
-
-.puck-editor .puck-dropzone {
-  @apply border-border bg-muted/50 border-dashed;
-}
-
-.puck-editor .puck-dropzone:hover {
-  @apply border-primary bg-muted;
-}
-
-.puck-editor .puck-dropzone-active {
-  @apply border-primary bg-primary/10;
-}
-
-.puck-editor .puck-selected {
-  @apply ring-primary ring-2;
-}
-
-.puck-editor .puck-toolbar {
-  @apply bg-card border-border;
-}
-
-.puck-editor .puck-toolbar-button {
-  @apply bg-background text-foreground hover:bg-muted border-border;
-}
-
-.puck-editor .puck-toolbar-button:hover {
-  @apply bg-muted;
-}
-
-.puck-editor .puck-toolbar-button-active {
-  @apply bg-primary text-primary-foreground;
-}
-
-.puck-editor .puck-modal {
-  @apply bg-background text-foreground;
-}
-
-.puck-editor .puck-modal-overlay {
-  @apply bg-background/80;
-}
-
-.puck-editor .puck-modal-content {
-  @apply bg-card border-border;
-}
-
-.puck-editor .puck-modal-header {
-  @apply bg-card text-card-foreground border-border;
-}
-
-.puck-editor .puck-modal-body {
-  @apply bg-card text-card-foreground;
-}
-
-.puck-editor .puck-modal-footer {
-  @apply bg-card text-card-foreground border-border;
-}
-
-/* Enhanced Puck Editor Styles for Full-Screen Experience */
-.puck-editor .puck-sidebar {
-  @apply border-border border-r;
-}
-
-.puck-editor .puck-canvas {
-  @apply bg-background;
-}
-
-.puck-editor .puck-dropzone {
-  @apply border-muted-foreground/25 hover:border-primary/50 border-2 border-dashed transition-colors;
-}
-
-.puck-editor .puck-dropzone-active {
-  @apply border-primary bg-primary/5;
-}
-
-/* Welcome Block Styles */
-.puck-editor .welcome-block {
-  @apply animate-in fade-in duration-300;
-}
-
-@layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
-  }
-}
-
-/*
-  ---break---
-*/
 
 :root {
-  --sidebar: hsl(0 0% 98%);
-  --sidebar-foreground: hsl(240 5.3% 26.1%);
-  --sidebar-primary: hsl(240 5.9% 10%);
-  --sidebar-primary-foreground: hsl(0 0% 98%);
-  --sidebar-accent: hsl(240 4.8% 95.9%);
-  --sidebar-accent-foreground: hsl(240 5.9% 10%);
-  --sidebar-border: hsl(220 13% 91%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
+  /* Fonts come from next/font in app/layout.tsx. */
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', monospace;
+  --font-display: var(--font-bricolage), var(--font-geist), ui-sans-serif, sans-serif;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.75rem;
+
+  --app-gradient: linear-gradient(
+    120deg,
+    var(--color-primary) 0%,
+    var(--app-accent-2) 50%,
+    var(--app-accent) 100%
+  );
+  --app-shadow-glow: 0 0 0 1px var(--app-hairline), 0 18px 50px -20px var(--app-glow);
+  --app-shadow-card: 0 1px 0 0 var(--app-hairline) inset, 0 1px 2px 0 oklch(0% 0 0 / 0.06),
+    0 12px 32px -18px oklch(0% 0 0 / 0.25);
+
+  /* nuvui component variables, set once for the whole app. */
+  --nuv-sidebar-width: 17rem;
+  --nuv-button-radius: var(--radius-md);
+  --nuv-card-radius: var(--radius-xl);
+  --nuv-card-shadow: var(--app-shadow-card);
+  --nuv-card-title-size: var(--text-lg);
 }
 
-/*
-  ---break---
-*/
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
 
-.dark {
-  --sidebar: hsl(240 5.9% 10%);
-  --sidebar-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-primary: hsl(224.3 76.3% 48%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(240 3.7% 15.9%);
-  --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-  --sidebar-border: hsl(240 3.7% 15.9%);
-  --sidebar-ring: hsl(217.2 91.2% 59.8%);
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
-/*
-  ---break---
-*/
-
-@theme inline {
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
 }
 
-/*
-  ---break---
-*/
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-foreground);
+  background-color: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+img,
+svg,
+video {
+  max-inline-size: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+code,
+kbd,
+pre {
+  font-family: var(--font-mono);
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-primary) 30%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ring);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Layout primitives, shared by every screen                           */
+/* ------------------------------------------------------------------ */
+
+/* Vertical rhythm: children stacked with a gap. */
+.stack {
+  display: grid;
+  gap: var(--stack-gap, calc(var(--spacing) * 4));
+  align-content: start;
+}
+.stack--xs {
+  --stack-gap: calc(var(--spacing) * 1);
+}
+.stack--sm {
+  --stack-gap: calc(var(--spacing) * 2);
+}
+.stack--lg {
+  --stack-gap: calc(var(--spacing) * 6);
+}
+.stack--xl {
+  --stack-gap: calc(var(--spacing) * 10);
+}
+
+/* A row that wraps: buttons, badges, icon + text. */
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cluster-gap, calc(var(--spacing) * 2));
+}
+.cluster--lg {
+  --cluster-gap: calc(var(--spacing) * 4);
+}
+.cluster--xs {
+  --cluster-gap: calc(var(--spacing) * 1);
+}
+.cluster--between {
+  justify-content: space-between;
+}
+.cluster--end {
+  justify-content: flex-end;
+}
+.cluster--center {
+  justify-content: center;
+}
+.cluster--nowrap {
+  flex-wrap: nowrap;
+}
+
+/* Cards in a responsive grid. Set --grid-min to change the column width. */
+.grid-auto {
+  display: grid;
+  gap: var(--grid-gap, calc(var(--spacing) * 5));
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min, 17rem), 100%), 1fr));
+}
+
+/* Fields in a form or a dialog. */
+.form-grid {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+@media (min-width: 40rem) {
+  .form-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  body {
-    @apply bg-background text-foreground;
+  .form-grid__full {
+    grid-column: 1 / -1;
   }
+}
+
+/* Text helpers. */
+.text-muted {
+  color: var(--color-muted-foreground);
+}
+.text-sm {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+.text-xs {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+}
+.text-mono {
+  font-family: var(--font-mono);
+}
+.text-gradient {
+  background: var(--app-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* An icon next to text keeps to the text's size and color. */
+.icon {
+  inline-size: 1em;
+  block-size: 1em;
+  flex: none;
+}
+
+/* A panel with the brand's glass look, for heroes and highlights. */
+.glass {
+  background: var(--app-glass);
+  border: 1px solid var(--app-hairline);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Shown only to screen readers. */
+.sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Spin for icons that stand in for a spinner. */
+@media (prefers-reduced-motion: no-preference) {
+  .spin {
+    animation: app-spin 0.9s linear infinite;
+  }
+  .fade-up {
+    animation: app-fade-up 0.6s var(--ease-out) both;
+  }
+}
+@keyframes app-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes app-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Rich text from the CMS                                              */
+/* ------------------------------------------------------------------ */
+
+.prose {
+  color: var(--color-foreground);
+  line-height: var(--leading-relaxed);
+  max-inline-size: 72ch;
+}
+.prose > * + * {
+  margin-block-start: 1em;
+}
+.prose h1 {
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+}
+.prose h2 {
+  font-size: 1.5rem;
+  margin-block-start: 1.6em;
+}
+.prose h3 {
+  font-size: 1.2rem;
+  margin-block-start: 1.4em;
+}
+.prose ul,
+.prose ol {
+  padding-inline-start: 1.25em;
+}
+.prose li + li {
+  margin-block-start: 0.35em;
+}
+.prose a {
+  color: var(--color-primary);
+  text-underline-offset: 3px;
+}
+.prose blockquote {
+  margin-inline: 0;
+  padding-inline-start: 1em;
+  border-inline-start: 3px solid var(--color-primary);
+  color: var(--color-muted-foreground);
+  font-style: italic;
+}
+.prose code {
+  font-size: 0.875em;
+  padding: 0.15em 0.4em;
+  border-radius: var(--radius-sm);
+  background: var(--color-muted);
+}
+.prose pre {
+  overflow-x: auto;
+  padding: 1em;
+  border-radius: var(--radius-md);
+  background: var(--app-code-bg);
+  border: 1px solid var(--color-border);
+}
+.prose pre code {
+  padding: 0;
+  background: none;
+}
+.prose img {
+  block-size: auto;
+  border-radius: var(--radius-lg);
+}
+.prose table {
+  inline-size: 100%;
+  border-collapse: collapse;
+}
+.prose th,
+.prose td {
+  padding: 0.5em 0.75em;
+  border: 1px solid var(--color-border);
+  text-align: start;
+}
+.prose th {
+  background: var(--color-muted);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* ------------------------------------------------------------------ */
+/* Puck editor frame                                                   */
+/* ------------------------------------------------------------------ */
+
+.puck-editor {
+  block-size: 100%;
+  background: var(--color-background);
+  color: var(--color-foreground);
 }

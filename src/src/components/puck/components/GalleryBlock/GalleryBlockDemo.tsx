@@ -2,6 +2,7 @@
 
 import { GalleryBlock } from './GalleryBlock'
 import { GalleryBlockProps } from './GalleryBlockProps'
+import './gallery-block-demo.css'
 
 const demoImages = [
   {
@@ -104,41 +105,36 @@ export const GalleryBlockDemo = () => {
   }
 
   return (
-    <div className="space-y-12 p-8">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">GalleryBlock Demo</h1>
-        <p className="text-gray-600">Showcasing different gallery layouts and features</p>
-      </div>
+    <div className="gallery-block-demo">
+      <header className="gallery-block-demo__intro">
+        <h1 className="gallery-block-demo__title">GalleryBlock Demo</h1>
+        <p className="gallery-block-demo__lead">Showcasing different gallery layouts and features</p>
+      </header>
 
-      {/* Grid Layout */}
-      <div>
-        <h2 className="text-2xl font-semibold mb-4">Grid Layout</h2>
+      <section className="gallery-block-demo__section">
+        <h2 className="gallery-block-demo__heading">Grid Layout</h2>
         <GalleryBlock {...gridProps} />
-      </div>
+      </section>
 
-      {/* Masonry Layout */}
-      <div>
-        <h2 className="text-2xl font-semibold mb-4">Masonry Layout</h2>
+      <section className="gallery-block-demo__section">
+        <h2 className="gallery-block-demo__heading">Masonry Layout</h2>
         <GalleryBlock {...masonryProps} />
-      </div>
+      </section>
 
-      {/* Carousel Layout */}
-      <div>
-        <h2 className="text-2xl font-semibold mb-4">Carousel Layout</h2>
+      <section className="gallery-block-demo__section">
+        <h2 className="gallery-block-demo__heading">Carousel Layout</h2>
         <GalleryBlock {...carouselProps} />
-      </div>
+      </section>
 
-      {/* Slideshow Layout */}
-      <div>
-        <h2 className="text-2xl font-semibold mb-4">Slideshow Layout</h2>
+      <section className="gallery-block-demo__section">
+        <h2 className="gallery-block-demo__heading">Slideshow Layout</h2>
         <GalleryBlock {...slideshowProps} />
-      </div>
+      </section>
 
-      {/* List Layout */}
-      <div>
-        <h2 className="text-2xl font-semibold mb-4">List Layout</h2>
+      <section className="gallery-block-demo__section">
+        <h2 className="gallery-block-demo__heading">List Layout</h2>
         <GalleryBlock {...listProps} />
-      </div>
+      </section>
     </div>
   )
-} 
+}

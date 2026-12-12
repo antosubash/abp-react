@@ -1,20 +1,29 @@
+'use client'
 import { TenantUpdateDto, tenantAddHost, tenantUpdate } from '@/client'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { QueryNames } from '@/lib/hooks/QueryConstants'
 import {
+  Button,
+  Checkbox,
   Dialog,
+  DialogBody,
+  DialogClose,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { useToast } from '@/components/ui/use-toast'
-import { QueryNames } from '@/lib/hooks/QueryConstants'
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  Input,
+  Spinner,
+  toast,
+} from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
-import classNames from 'clsx'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import './tenant.css'
 
 export type TenantExtraProperties = {
   Host?: string
@@ -29,16 +38,25 @@ export type TenantEditProps = {
 export const TenantEdit = ({ tenantDto, tenantId, onDismiss }: TenantEditProps) => {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
+  const formId = useId()
 
   const [enableHost, setEnableHost] = useState(false)
-  const { toast } = useToast()
-  const { handleSubmit, register } = useForm()
+  const {
+    handleSubmit,
+    register,
+    formState: { isSubmitting },
+  } = useForm()
 
   useEffect(() => {
     if (tenantDto.extraProperties?.Host) {
       setEnableHost(true)
     }
   }, [tenantDto, tenantDto?.extraProperties?.Host])
+
+  const onCloseEvent = () => {
+    setOpen(false)
+    onDismiss()
+  }
 
   const onSubmit = async (dto: unknown) => {
     const tenant = dto as TenantUpdateDto & { host?: string }
@@ -56,26 +74,19 @@ export const TenantEdit = ({ tenantDto, tenantId, onDismiss }: TenantEditProps) 
           },
         })
       }
-      toast({
-        title: 'Success',
-        description: 'Tenant information updated successfully',
-        variant: 'default',
+      toast('Tenant updated', {
+        description: 'Tenant information was saved.',
+        intent: 'success',
       })
-      setOpen(false)
+      onCloseEvent()
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
-          description: "Tenant update wasn&apos;t successfull.",
-          variant: 'destructive',
+        toast('Tenant not updated', {
+          description: "Tenant update wasn't successful. Please try again.",
+          intent: 'danger',
         })
       }
     }
-  }
-
-  const onCloseEvent = () => {
-    setOpen(false)
-    onDismiss()
   }
 
   useEffect(() => {
@@ -90,48 +101,59 @@ export const TenantEdit = ({ tenantDto, tenantId, onDismiss }: TenantEditProps) 
     <Dialog open={open} onOpenChange={onCloseEvent}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Update a Tenant Name</DialogTitle>
+          <DialogTitle>Edit tenant</DialogTitle>
+          <DialogDescription>Rename the tenant or give it its own host name.</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <section className="flex flex-col space-y-5">
-            <Input
-              required
-              placeholder="Tenant Name"
-              defaultValue={tenantDto.name ?? ''}
-              {...register('name')}
-            />
-          </section>
-          <div className={classNames('flex items-center space-x-2 pb-2 pt-5')}>
-            <Checkbox
-              id="enableHost"
-              name="enableHost"
-              defaultChecked
-              checked={enableHost}
-              onCheckedChange={(checked) => setEnableHost(!!checked.valueOf())}
-            />
-            <label htmlFor="activeHost" className="text-sm font-medium leading-none">
-              Enable host
-            </label>
-          </div>
-          {enableHost && (
-            <div className="flex w-auto flex-col pb-5 pt-5">
-              <section className="flex w-full flex-col space-y-5">
-                <Input required {...register('host')} placeholder="Hose Name" />
-              </section>
-            </div>
-          )}
-          <DialogFooter className="mt-5">
-            <Button
-              onClick={(e: { preventDefault: () => void }) => {
-                e.preventDefault()
-                onCloseEvent()
-              }}
-            >
-              Cancel
-            </Button>
-            <Button type="submit">Save</Button>
-          </DialogFooter>
-        </form>
+        <DialogBody>
+          <form id={formId} className="form-grid" onSubmit={handleSubmit(onSubmit)}>
+            <Field required>
+              <FieldLabel>Tenant name</FieldLabel>
+              <FieldControl>
+                <Input
+                  placeholder="Acme Corporation"
+                  defaultValue={tenantDto.name ?? ''}
+                  autoComplete="off"
+                  {...register('name')}
+                />
+              </FieldControl>
+            </Field>
+            <Field orientation="horizontal" className="tenant-edit__option">
+              <FieldControl>
+                <Checkbox
+                  name="enableHost"
+                  checked={enableHost}
+                  onCheckedChange={(checked) => setEnableHost(checked === true)}
+                />
+              </FieldControl>
+              <FieldLabel>Use a custom host</FieldLabel>
+              <FieldDescription>
+                Visitors reach this tenant at its own domain, such as acme.example.com.
+              </FieldDescription>
+            </Field>
+            {enableHost && (
+              <Field required>
+                <FieldLabel>Host name</FieldLabel>
+                <FieldControl>
+                  <Input
+                    {...register('host')}
+                    placeholder="acme.example.com"
+                    defaultValue={tenantDto.extraProperties?.Host ?? ''}
+                    autoComplete="off"
+                  />
+                </FieldControl>
+              </Field>
+            )}
+          </form>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button intent="secondary">Cancel</Button>
+          </DialogClose>
+          <Button type="submit" form={formId} disabled={isSubmitting}>
+            {isSubmitting && <Spinner size="sm" label="Saving tenant" />}
+            {isSubmitting ? 'Saving…' : 'Save changes'}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

@@ -1,0 +1,30 @@
+.state {
+  inline-size: 100%;
+}
+
+.state--loading {
+  display: grid;
+  place-items: center;
+  min-block-size: 16rem;
+  color: var(--color-primary);
+}
+
+.state--boundary {
+  display: grid;
+  place-items: center;
+  padding: calc(var(--spacing) * 8);
+}
+
+.state__card {
+  inline-size: min(40rem, 100%);
+}
+
+.state__danger-icon {
+  color: var(--color-danger);
+}
+
+.state--error {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  padding-block: calc(var(--spacing) * 12);
+}

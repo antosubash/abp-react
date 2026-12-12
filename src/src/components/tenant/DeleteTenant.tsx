@@ -1,5 +1,5 @@
+'use client'
 import { tenantDelete } from '@/client'
-import { useEffect, useState } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -7,10 +7,10 @@ import {
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogHeader,
   AlertDialogTitle,
-} from '../ui/alert-dialog'
-import { useToast } from '../ui/use-toast'
+  toast,
+} from '@nuvui/react'
+import { type MouseEvent, useEffect, useState } from 'react'
 
 type DeleteTenantProps = {
   tenant: { tenantId: string; tenantName: string }
@@ -20,27 +20,31 @@ export const DeleteTenant = ({
   tenant: { tenantId, tenantName },
   onDismiss,
 }: DeleteTenantProps) => {
-  const { toast } = useToast()
   const [open, setOpen] = useState<boolean>(false)
+  const [deleting, setDeleting] = useState(false)
 
-  const onYesEvent = async () => {
+  const onYesEvent = async (event: MouseEvent) => {
+    // Keep the dialog open until the request has finished.
+    event.preventDefault()
+    setDeleting(true)
     try {
       await tenantDelete({
         path: { id: tenantId },
       })
-      toast({
-        title: 'Success',
-        description: `Tenant "${tenantName}" has been deleted successfully.`,
+      toast('Tenant deleted', {
+        description: `Tenant "${tenantName}" has been deleted.`,
+        intent: 'success',
       })
       onDismiss()
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
-          description: `There was a problem when deleting the role ${tenantName}. Kindly try again.`,
-          variant: 'destructive',
+        toast('Tenant not deleted', {
+          description: `There was a problem deleting the tenant "${tenantName}". Please try again.`,
+          intent: 'danger',
         })
       }
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -49,18 +53,22 @@ export const DeleteTenant = ({
   }, [])
 
   return (
-    <AlertDialog open={open}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete your tenant name &quot;
-            {tenantName}&quot;
-          </AlertDialogDescription>
-        </AlertDialogHeader>
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onDismiss()
+      }}
+    >
+      <AlertDialogContent size="sm">
+        <AlertDialogTitle>Delete tenant &ldquo;{tenantName}&rdquo;?</AlertDialogTitle>
+        <AlertDialogDescription>
+          The tenant, its users and its data will be removed for good. This can&apos;t be undone.
+        </AlertDialogDescription>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={onDismiss}>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={onYesEvent}>Yes</AlertDialogAction>
+          <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+          <AlertDialogAction intent="danger" disabled={deleting} onClick={onYesEvent}>
+            {deleting ? 'Deleting…' : 'Delete tenant'}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

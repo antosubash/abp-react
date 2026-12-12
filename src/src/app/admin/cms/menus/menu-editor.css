@@ -1,0 +1,59 @@
+/* The create and edit screens for a menu item. */
+
+.menu-editor {
+  --nuv-select-width: 100%;
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+}
+
+.menu-editor__layout {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .menu-editor__layout {
+    grid-template-columns: minmax(0, 1.6fr) minmax(19rem, 1fr);
+  }
+
+  .menu-editor__aside {
+    position: sticky;
+    inset-block-start: calc(3.75rem + var(--spacing) * 6);
+  }
+}
+
+.menu-editor__aside {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+}
+
+.menu-editor__code :is(input, textarea) {
+  font-family: var(--font-mono);
+}
+
+.menu-editor__errors {
+  margin: calc(var(--spacing) * 1) 0 0;
+  padding-inline-start: 1.1em;
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+}
+
+.menu-editor__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  padding-block-start: calc(var(--spacing) * 5);
+  border-block-start: 1px solid var(--color-border);
+}
+
+.menu-editor__empty {
+  inline-size: min(36rem, 100%);
+  margin-inline: auto;
+  padding-block: calc(var(--spacing) * 12);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}

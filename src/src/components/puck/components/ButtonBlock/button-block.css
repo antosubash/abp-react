@@ -1,0 +1,59 @@
+/* ButtonBlock: a call to action placed by an editor in the page builder. */
+
+.button-block {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.button-block--center {
+  justify-content: center;
+}
+
+.button-block--right {
+  justify-content: flex-end;
+}
+
+.button-block__button {
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.button-block__button--full {
+  inline-size: 100%;
+}
+
+/* Primary: the brand color with a soft glow under it. */
+.button-block__button--primary {
+  box-shadow: 0 10px 30px -12px var(--app-glow), 0 0 0 1px var(--app-hairline) inset;
+}
+
+/* Outline: no fill, the brand color for the edge and the label. */
+.button-block__button--outline {
+  --nuv-button-bg: transparent;
+  --nuv-button-bg-hover: color-mix(in oklab, var(--color-primary) 10%, transparent);
+  --nuv-button-fg: var(--color-primary);
+  --nuv-button-border: color-mix(in oklab, var(--color-primary) 55%, var(--color-border));
+}
+
+/* Ghost: the label in the brand color, so it still reads as an action. */
+.button-block__button--ghost {
+  --nuv-button-fg: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button-block__button--primary {
+    transition:
+      background-color var(--nuv-duration-base) var(--ease-out),
+      box-shadow var(--nuv-duration-slow) var(--ease-out),
+      transform var(--nuv-duration-slow) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .button-block__button--primary:not([data-disabled]):hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 36px -12px var(--app-glow), 0 0 0 1px var(--app-hairline) inset;
+    }
+  }
+}

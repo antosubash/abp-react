@@ -1,0 +1,172 @@
+/*
+ * The Puck editor's frame (`.puck-editor` in globals.css sizes it).
+ *
+ * Puck draws its panels with its own --puck-color-* palette, fixed to light.
+ * Here that palette is rebuilt from the theme's tokens, so the panels, outline
+ * and field inputs follow light and dark mode and the brand's violet.
+ */
+
+.puck-shell {
+  /* Greys: from the text color (01) down to the page color (12). */
+  --puck-color-grey-01: var(--color-foreground);
+  --puck-color-grey-02: color-mix(in oklab, var(--color-foreground) 90%, var(--color-background));
+  --puck-color-grey-03: color-mix(in oklab, var(--color-foreground) 80%, var(--color-background));
+  --puck-color-grey-04: color-mix(in oklab, var(--color-foreground) 68%, var(--color-background));
+  --puck-color-grey-05: var(--color-muted-foreground);
+  --puck-color-grey-06: color-mix(in oklab, var(--color-foreground) 46%, var(--color-background));
+  --puck-color-grey-07: color-mix(in oklab, var(--color-foreground) 34%, var(--color-background));
+  --puck-color-grey-08: var(--color-border-strong);
+  --puck-color-grey-09: var(--color-border);
+  --puck-color-grey-10: var(--color-muted);
+  --puck-color-grey-11: color-mix(in oklab, var(--color-muted) 60%, var(--color-background));
+  --puck-color-grey-12: var(--color-background);
+  --puck-color-white: var(--color-surface);
+  --puck-color-black: var(--color-foreground);
+
+  /* Puck's blue becomes the brand's primary. */
+  --puck-color-azure-01: color-mix(in oklab, var(--color-primary) 55%, var(--color-foreground));
+  --puck-color-azure-02: color-mix(in oklab, var(--color-primary) 70%, var(--color-foreground));
+  --puck-color-azure-03: color-mix(in oklab, var(--color-primary) 85%, var(--color-foreground));
+  --puck-color-azure-04: var(--color-primary);
+  --puck-color-azure-05: color-mix(in oklab, var(--color-primary) 85%, var(--color-background));
+  --puck-color-azure-06: color-mix(in oklab, var(--color-primary) 70%, var(--color-background));
+  --puck-color-azure-07: color-mix(in oklab, var(--color-primary) 55%, var(--color-background));
+  --puck-color-azure-08: color-mix(in oklab, var(--color-primary) 40%, var(--color-background));
+  --puck-color-azure-09: color-mix(in oklab, var(--color-primary) 26%, var(--color-background));
+  --puck-color-azure-10: color-mix(in oklab, var(--color-primary) 14%, var(--color-background));
+  --puck-color-azure-11: color-mix(in oklab, var(--color-primary) 8%, var(--color-background));
+  --puck-color-azure-12: color-mix(in oklab, var(--color-primary) 4%, var(--color-background));
+
+  --puck-font-family: var(--font-sans);
+  --puck-font-family-monospaced: var(--font-mono);
+
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 100%;
+}
+
+/* ---------- Top bar ---------- */
+
+.puck-shell__header {
+  grid-area: header;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
+  color: var(--color-foreground);
+  background:
+    radial-gradient(40% 140% at 0% 0%, color-mix(in oklab, var(--color-primary) 10%, transparent), transparent 70%),
+    var(--color-surface);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.puck-shell__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-inline-size: 0;
+}
+
+.puck-shell__logo {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  flex: none;
+  border-radius: var(--radius-md);
+  color: var(--color-primary-foreground);
+  background: var(--app-gradient);
+  box-shadow: 0 8px 22px -10px var(--app-glow);
+}
+
+.puck-shell__heading {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.puck-shell__name {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.puck-shell__hint {
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+}
+
+.puck-shell__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 1);
+}
+
+.puck-shell__divider {
+  inline-size: 1px;
+  block-size: 1.25rem;
+  margin-inline: calc(var(--spacing) * 1);
+  background: var(--color-border);
+}
+
+/* ---------- Loading and error ---------- */
+
+.puck-shell--state {
+  display: grid;
+  place-items: center;
+  min-block-size: 25rem;
+  padding: calc(var(--spacing) * 8);
+  background:
+    radial-gradient(50% 60% at 50% 0%, var(--app-glow), transparent 70%),
+    var(--color-background);
+}
+
+.puck-shell__state {
+  inline-size: min(28rem, 100%);
+  border: 1px solid var(--app-hairline);
+  border-radius: var(--radius-2xl);
+  background: var(--color-surface);
+  box-shadow: var(--app-shadow-card);
+}
+
+.puck-shell__loading {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 10) calc(var(--spacing) * 6);
+  text-align: center;
+}
+
+.puck-shell__state-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  margin-block-end: calc(var(--spacing) * 2);
+  border-radius: var(--radius-full);
+  color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 13%, var(--color-surface));
+}
+
+.puck-shell__state-icon--danger {
+  color: var(--color-danger);
+  background: color-mix(in oklab, var(--color-danger) 13%, var(--color-surface));
+}
+
+.puck-shell__state-title {
+  font-size: var(--text-lg);
+}
+
+/* ---------- Read-only renderer ---------- */
+
+.puck-shell__empty {
+  padding-block: calc(var(--spacing) * 8);
+  text-align: center;
+  color: var(--color-muted-foreground);
+}

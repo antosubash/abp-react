@@ -1,0 +1,145 @@
+/* Puck List block. Colors and padding an editor typed arrive as inline variables. */
+
+.puck-list {
+  padding: calc(var(--spacing) * 4);
+}
+
+.puck-list__panel {
+  --puck-list-gap: calc(var(--spacing) * 2.5);
+  inline-size: 100%;
+  max-inline-size: var(--puck-list-width, 100%);
+  margin-inline: auto;
+  color: var(--puck-list-fg, var(--color-foreground));
+  background: var(--puck-list-bg, var(--color-surface));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--app-shadow-card);
+}
+
+/* Styles */
+.puck-list--minimal {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.puck-list--bordered {
+  border-color: color-mix(in oklab, var(--puck-list-marker, var(--color-primary)) 35%, var(--color-border));
+  box-shadow: var(--app-shadow-glow);
+}
+
+/* Widths */
+.puck-list--width-sm {
+  --puck-list-width: 24rem;
+}
+.puck-list--width-md {
+  --puck-list-width: 28rem;
+}
+.puck-list--width-lg {
+  --puck-list-width: 32rem;
+}
+.puck-list--width-xl {
+  --puck-list-width: 36rem;
+}
+
+/* Text sizes */
+.puck-list--size-sm {
+  font-size: var(--text-sm);
+}
+.puck-list--size-base {
+  font-size: var(--text-base);
+}
+.puck-list--size-lg {
+  font-size: var(--text-lg);
+}
+
+/* Spacing between items */
+.puck-list--spacing-tight {
+  --puck-list-gap: calc(var(--spacing) * 1);
+}
+.puck-list--spacing-loose {
+  --puck-list-gap: calc(var(--spacing) * 4);
+}
+
+.puck-list__items {
+  display: grid;
+  gap: var(--puck-list-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.puck-list__item {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 3);
+  line-height: var(--leading-relaxed);
+}
+
+.puck-list--align-center .puck-list__item {
+  justify-content: center;
+  text-align: center;
+}
+
+.puck-list--align-right .puck-list__item {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+/* Markers: a glowing dot, a numbered chip or a check in a ring. */
+.puck-list__marker {
+  --puck-list-accent: var(--puck-list-marker, var(--color-primary));
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--puck-list-accent);
+}
+
+.puck-list__items--unordered .puck-list__marker {
+  inline-size: 0.5em;
+  block-size: 0.5em;
+  margin-block-start: 0.6em;
+  border-radius: var(--radius-full);
+  background: var(--puck-list-accent);
+  box-shadow: 0 0 0 0.22em color-mix(in oklab, var(--puck-list-accent) 18%, transparent);
+}
+
+.puck-list__items--ordered .puck-list__marker {
+  min-inline-size: 1.65em;
+  block-size: 1.65em;
+  padding-inline: 0.35em;
+  border-radius: var(--radius-full);
+  font-size: 0.8em;
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  background: color-mix(in oklab, var(--puck-list-accent) 14%, transparent);
+  border: 1px solid color-mix(in oklab, var(--puck-list-accent) 30%, transparent);
+  margin-block-start: 0.05em;
+}
+
+.puck-list__items--checklist .puck-list__marker {
+  inline-size: 1.35em;
+  block-size: 1.35em;
+  margin-block-start: 0.12em;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--puck-list-accent) 16%, transparent);
+  border: 1px solid color-mix(in oklab, var(--puck-list-accent) 34%, transparent);
+}
+
+.puck-list__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Nothing to show yet. */
+.puck-list__empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 2);
+  padding: calc(var(--spacing) * 6);
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+}

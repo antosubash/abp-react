@@ -1,6 +1,20 @@
+'use client'
+import {
+  Button,
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Empty,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+} from '@nuvui/react'
+import { ToggleRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Button } from '../ui/button'
-import { Dialog, DialogContent, DialogFooter, DialogTitle } from '../ui/dialog'
 
 type FeaturesProps = {
   onDismiss: () => void
@@ -19,20 +33,24 @@ export const Features = ({ onDismiss }: FeaturesProps) => {
   return (
     <Dialog open={open} onOpenChange={onCloseEvent}>
       <DialogContent>
-        <DialogTitle>Features</DialogTitle>
-        <article>
-          <p>There isn&apos;t any available feature.</p>
-        </article>
-        <DialogFooter className="mt-5">
-          <Button
-            onClick={(e: { preventDefault: () => void }) => {
-              e.preventDefault()
-              onCloseEvent()
-            }}
-          >
-            Cancel
-          </Button>
-          <Button type="submit">Save</Button>
+        <DialogHeader>
+          <DialogTitle>Host features</DialogTitle>
+          <DialogDescription>Features that apply to the host side of the app.</DialogDescription>
+        </DialogHeader>
+        <Empty>
+          <EmptyMedia>
+            <ToggleRight size={22} aria-hidden />
+          </EmptyMedia>
+          <EmptyTitle>No features available</EmptyTitle>
+          <EmptyDescription>
+            There isn&apos;t any feature the host can change right now.
+          </EmptyDescription>
+        </Empty>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button intent="secondary">Cancel</Button>
+          </DialogClose>
+          <Button disabled>Save</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

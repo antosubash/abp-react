@@ -1,6 +1,8 @@
 'use client'
 
+import { cn } from '@/lib/utils'
 import { ContainerBlockProps } from './ContainerBlockProps'
+import './container-block.css'
 
 export const ContainerBlock = ({
   maxWidth = '1200px',
@@ -14,13 +16,7 @@ export const ContainerBlock = ({
   shadow = 'none',
   items,
 }: ContainerBlockProps) => {
-  const shadowStyles = {
-    none: 'none',
-    small: '0 1px 3px rgba(0, 0, 0, 0.1)',
-    medium: '0 4px 6px rgba(0, 0, 0, 0.1)',
-    large: '0 10px 25px rgba(0, 0, 0, 0.15)',
-  }
-
+  // Every value here was typed in by an editor, so it stays inline.
   const containerStyle = {
     maxWidth,
     padding,
@@ -28,12 +24,15 @@ export const ContainerBlock = ({
     border: `${borderWidth} solid ${borderColor}`,
     borderRadius,
     margin,
-    textAlign: alignment,
-    boxShadow: shadowStyles[shadow],
-    width: '100%',
-    boxSizing: 'border-box' as const,
   }
 
   const Items = items
-  return <div style={containerStyle}>{Items && <Items />}</div>   
-} 
+  return (
+    <div
+      className={cn('container-block', `container-block--${alignment}`, `container-block--shadow-${shadow}`)}
+      style={containerStyle}
+    >
+      {Items && <Items />}
+    </div>
+  )
+}

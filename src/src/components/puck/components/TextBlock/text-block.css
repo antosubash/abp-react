@@ -1,0 +1,106 @@
+/* Puck Text block. The color and padding an editor typed are applied inline. */
+
+.puck-text {
+  padding: calc(var(--spacing) * 4);
+}
+
+.puck-text__content {
+  inline-size: 100%;
+  max-inline-size: var(--puck-text-width, 100%);
+  margin: 0 auto;
+  color: var(--color-foreground);
+  font-size: var(--puck-text-size, var(--text-base));
+  font-weight: var(--puck-text-weight, var(--font-weight-normal));
+  line-height: var(--puck-text-leading, var(--leading-normal));
+  text-align: var(--puck-text-align, start);
+  overflow-wrap: break-word;
+}
+
+/* Types */
+.puck-text--paragraph {
+  text-wrap: pretty;
+}
+
+.puck-text--heading,
+.puck-text--subheading {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.puck-text--quote {
+  padding-inline-start: calc(var(--spacing) * 5);
+  border-inline-start: 4px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  font-style: italic;
+  color: var(--color-foreground);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-primary) 7%, transparent), transparent 70%);
+}
+
+.puck-text--quote > p {
+  margin: 0;
+}
+
+/* Alignment */
+.puck-text--align-center {
+  --puck-text-align: center;
+}
+.puck-text--align-right {
+  --puck-text-align: end;
+}
+.puck-text--align-justify {
+  --puck-text-align: justify;
+}
+
+/* Sizes */
+.puck-text--size-sm {
+  --puck-text-size: var(--text-sm);
+}
+.puck-text--size-base {
+  --puck-text-size: var(--text-base);
+}
+.puck-text--size-lg {
+  --puck-text-size: var(--text-lg);
+}
+.puck-text--size-xl {
+  --puck-text-size: var(--text-xl);
+}
+.puck-text--size-2xl {
+  --puck-text-size: var(--text-2xl);
+}
+.puck-text--size-3xl {
+  --puck-text-size: clamp(1.6rem, 1.3rem + 1vw, 1.875rem);
+}
+
+/* Weights */
+.puck-text--weight-medium {
+  --puck-text-weight: var(--font-weight-medium);
+}
+.puck-text--weight-semibold {
+  --puck-text-weight: var(--font-weight-semibold);
+}
+.puck-text--weight-bold {
+  --puck-text-weight: var(--font-weight-bold);
+}
+
+/* Line height */
+.puck-text--leading-tight {
+  --puck-text-leading: var(--leading-tight);
+}
+.puck-text--leading-relaxed {
+  --puck-text-leading: var(--leading-relaxed);
+}
+
+/* Widths */
+.puck-text--width-sm {
+  --puck-text-width: 24rem;
+}
+.puck-text--width-md {
+  --puck-text-width: 28rem;
+}
+.puck-text--width-lg {
+  --puck-text-width: 32rem;
+}
+.puck-text--width-xl {
+  --puck-text-width: 36rem;
+}
