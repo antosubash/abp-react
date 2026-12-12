@@ -1,6 +1,12 @@
 # Changelog
 
+[compare changes](https://github.com/antosubash/abp-react/compare/2.7.0...v2.7.1)
+
 [compare changes](https://github.com/antosubash/abp-react/compare/2.6.0...v2.7.0)
+
+## v2.7.1
+
+[compare changes](https://github.com/antosubash/abp-react/compare/2.7.0...v2.7.1)
 
 ### 🚀 Enhancements
 
