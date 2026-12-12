@@ -4,7 +4,9 @@ allowBuilds:
 
 # Transitive security fixes where the parent package has no patched release yet
 overrides:
-  '@measured/puck>uuid': ^11.1.1
+  # @puckeditor/core depends on its CLI as "latest", which only has canary builds. Pin it so
+  # a lockfile refresh can't pull a new canary unreviewed. Bump on purpose with Puck itself.
+  '@puckeditor/core>@puckeditor/cli': 0.25.0-canary.8b6e0f33
   basic-ftp: ^6.2.6
   # GHSA: cross-spawn < 7.1.1 (via eslint, release-it, storybook, openapi-ts)
   cross-spawn@7: ^7.1.1

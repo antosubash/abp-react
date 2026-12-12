@@ -1,7 +1,7 @@
 'use client'
 
 import { cn } from '@/lib/utils'
-import { Puck } from '@measured/puck'
+import { Puck } from '@puckeditor/core'
 import { v4 as uuidv4 } from 'uuid'
 import { config } from './config'
 import './puck-editor.css'

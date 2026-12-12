@@ -1,4 +1,4 @@
-import type { ComponentConfig } from '@measured/puck'
+import type { ComponentConfig } from '@puckeditor/core'
 import { CarouselBlock } from './CarouselBlock'
 import { CarouselBlockFields } from './CarouselBlockFields'
 import { CarouselBlockDefaults } from './CarouselBlockDefaults'
