@@ -1,0 +1,38 @@
+.data-table {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  --nuv-table-container-radius: var(--radius-lg);
+  --nuv-table-header-bg: color-mix(in oklab, var(--color-muted) 70%, transparent);
+  --nuv-table-row-hover-bg: color-mix(in oklab, var(--color-primary) 6%, var(--color-surface));
+  --nuv-table-cell-padding-y: calc(var(--spacing) * 3);
+  --nuv-table-cell-padding-x: calc(var(--spacing) * 4);
+}
+
+.data-table__container {
+  box-shadow: var(--app-shadow-card);
+}
+
+.data-table__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+}
+
+.data-table__summary {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+.data-table__summary strong {
+  color: var(--color-foreground);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table__empty {
+  inline-size: 100%;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-lg);
+}

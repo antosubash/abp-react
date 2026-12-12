@@ -1,21 +1,35 @@
+'use client'
 import { FeatureGroupDto, UpdateFeaturesDto, featuresDelete, featuresUpdate } from '@/client'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { QueryNames } from '@/lib/hooks/QueryConstants'
 import { useFeatures } from '@/lib/hooks/useFeatures'
 import { PermissionProvider, Permissions } from '@/lib/utils'
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Empty,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  Skeleton,
+  Switch,
+  toast,
+} from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { RotateCcw, ToggleRight } from 'lucide-react'
+import { useEffect, useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { v4 } from 'uuid'
-import { Checkbox } from '../ui/checkbox'
-import { useToast } from '../ui/use-toast'
+import './tenant.css'
 
 export type FeatureListProps = {
   onDismiss: () => void
@@ -23,13 +37,17 @@ export type FeatureListProps = {
 }
 
 export const FeatureList = ({ onDismiss, tenantId }: FeatureListProps) => {
-  const { data } = useFeatures(PermissionProvider.T, tenantId)
+  const { data, isLoading } = useFeatures(PermissionProvider.T, tenantId)
   const queryClient = useQueryClient()
   const [enableSetting, setEnableSetting] = useState<boolean>(false)
   const [enableEmailSetting, setEnableEmailSetting] = useState<boolean>(false)
   const [open, setOpen] = useState(false)
-  const { handleSubmit } = useForm()
-  const { toast } = useToast()
+  const [resetting, setResetting] = useState(false)
+  const formId = useId()
+  const {
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm()
 
   const onCloseEvent = () => {
     setOpen(false)
@@ -81,114 +99,134 @@ export const FeatureList = ({ onDismiss, tenantId }: FeatureListProps) => {
         body: featureUpdateDto,
         query: { providerKey: PermissionProvider.T, providerName: tenantId },
       })
-      toast({
-        title: 'Success',
-        description: 'Features Update Successfully',
-        variant: 'default',
+      toast('Features saved', {
+        description: "The tenant's features have been updated.",
+        intent: 'success',
       })
       onCloseEvent()
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
-          description: 'Feature update failed.',
-          variant: 'destructive',
+        toast('Features not saved', {
+          description: 'Feature update failed. Please try again.',
+          intent: 'danger',
         })
       }
     }
   }
 
   const onResetToDefaultEvent = async () => {
+    setResetting(true)
     try {
       await featuresDelete({
         query: { providerKey: PermissionProvider.T, providerName: tenantId },
       })
-      toast({
-        title: 'Success',
-        description: 'Features has been set to default.',
-        variant: 'default',
+      toast('Features reset', {
+        description: 'Features have been set back to their defaults.',
+        intent: 'success',
       })
       onCloseEvent()
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
-          description: "Features wasn&apos;t able to reset tp default.",
-          variant: 'destructive',
+        toast('Features not reset', {
+          description: "Features couldn't be reset to their defaults.",
+          intent: 'danger',
         })
       }
+    } finally {
+      setResetting(false)
     }
   }
 
+  const groups = data?.groups ?? []
+  const busy = isSubmitting || resetting
+
   return (
-    <section className="p-3">
-      <Dialog open={open} onOpenChange={onCloseEvent}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Features</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <div className="grid grid-cols-1 items-baseline gap-2 sm:grid-cols-[12rem_minmax(10rem,1fr)_auto]">
-              <div className="p-3">
-                {data?.groups?.map((el: FeatureGroupDto) => (
-                  <span key={v4()}>{el.displayName}</span>
+    <Dialog open={open} onOpenChange={onCloseEvent}>
+      <DialogContent size="lg">
+        <DialogHeader>
+          <DialogTitle>Tenant features</DialogTitle>
+          <DialogDescription>
+            Turn features on or off for this tenant. Changes apply once you save.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <form id={formId} className="feature-list" onSubmit={handleSubmit(onSubmit)}>
+            {isLoading ? (
+              <div className="feature-list__group" aria-busy="true" aria-label="Loading features">
+                {Array.from({ length: 2 }).map((_, i) => (
+                  <div key={i} className="feature-list__row feature-list__skeleton">
+                    <Skeleton className="feature-list__skeleton-switch" />
+                    <div className="stack stack--xs feature-list__grow">
+                      <Skeleton shape="text" className="feature-list__skeleton-title" />
+                      <Skeleton shape="text" />
+                    </div>
+                  </div>
                 ))}
               </div>
-              <div className="mt-5 p-3">
-                {data?.groups?.map((el: FeatureGroupDto) => (
-                  <div key={v4()}>
-                    <h3 className="text-xl font-medium">{el.displayName}</h3>
-                    <hr className="mt-2 w-full pb-2" />
-                    {el.features?.map((feature) => (
-                      <div key={v4()} className="mt-2 text-base">
-                        <Checkbox
-                          id={`${feature.name}_enable`}
+            ) : groups.length === 0 ? (
+              <Empty>
+                <EmptyMedia>
+                  <ToggleRight size={22} aria-hidden />
+                </EmptyMedia>
+                <EmptyTitle>No features to manage</EmptyTitle>
+                <EmptyDescription>
+                  This tenant has no features that can be turned on or off.
+                </EmptyDescription>
+              </Empty>
+            ) : (
+              groups.map((el: FeatureGroupDto) => (
+                <section
+                  key={el.name ?? el.displayName}
+                  className="feature-list__group"
+                  aria-label={el.displayName ?? undefined}
+                >
+                  <h3 className="feature-list__group-title">{el.displayName}</h3>
+                  {el.features?.map((feature) => (
+                    <Field
+                      key={feature.name}
+                      orientation="horizontal"
+                      className="feature-list__row"
+                    >
+                      <FieldControl>
+                        <Switch
                           name={feature.name!}
                           checked={
                             feature.name === Permissions.SETTINGS_EMAILING
                               ? enableSetting
                               : enableEmailSetting
                           }
-                          onCheckedChange={(checked) =>
-                            onCheckedEvent(!!checked.valueOf(), feature.name!)
-                          }
+                          onCheckedChange={(checked) => onCheckedEvent(checked, feature.name!)}
                         />
-                        <label
-                          htmlFor={`${feature.name}_enable`}
-                          className="text-sm font-medium leading-none"
-                        >
-                          <span className="pl-2">{feature.displayName}</span>
-                        </label>
-                        <p className="pl-6 pt-1 text-xs">{feature.description}</p>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <DialogFooter className="mt-5">
-              <Button
-                onClick={async (e: { preventDefault: () => void }) => {
-                  e.preventDefault()
-                  await onResetToDefaultEvent()
-                }}
-              >
-                Reset to default
-              </Button>
-              <Button
-                onClick={(e: { preventDefault: () => void }) => {
-                  e.preventDefault()
-                  onCloseEvent()
-                }}
-              >
-                Cancel
-              </Button>
-              <Button type="submit">Save</Button>
-            </DialogFooter>
+                      </FieldControl>
+                      <FieldLabel>{feature.displayName}</FieldLabel>
+                      {feature.description && (
+                        <FieldDescription>{feature.description}</FieldDescription>
+                      )}
+                    </Field>
+                  ))}
+                </section>
+              ))
+            )}
           </form>
-        </DialogContent>
-      </Dialog>
-    </section>
+        </DialogBody>
+        <DialogFooter>
+          <Button
+            intent="ghost"
+            className="feature-list__reset"
+            disabled={busy}
+            onClick={onResetToDefaultEvent}
+          >
+            <RotateCcw size={16} aria-hidden />
+            Reset to default
+          </Button>
+          <DialogClose asChild>
+            <Button intent="secondary">Cancel</Button>
+          </DialogClose>
+          <Button type="submit" form={formId} disabled={busy}>
+            {isSubmitting ? 'Saving…' : 'Save features'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

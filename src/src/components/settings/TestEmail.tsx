@@ -1,13 +1,28 @@
+'use client'
 import { emailSettingsSendTestEmail, SendTestEmailInput } from '@/client'
 import { QueryNames } from '@/lib/hooks/QueryConstants'
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Field,
+  FieldControl,
+  FieldLabel,
+  Input,
+  Spinner,
+  Textarea,
+  toast,
+} from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { Send } from 'lucide-react'
+import { useEffect, useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Button } from '../ui/button'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog'
-import { Input } from '../ui/input'
-import { Textarea } from '../ui/textarea'
-import { useToast } from '../ui/use-toast'
 
 export type TestEmailProps = {
   onDismiss: () => void
@@ -15,9 +30,13 @@ export type TestEmailProps = {
 
 export const TestEmail = ({ onDismiss }: TestEmailProps) => {
   const [open, setOpen] = useState(false)
+  const formId = useId()
 
-  const { toast } = useToast()
-  const { handleSubmit, register } = useForm()
+  const {
+    handleSubmit,
+    register,
+    formState: { isSubmitting },
+  } = useForm()
   const queryClient = useQueryClient()
 
   useEffect(() => {
@@ -30,19 +49,17 @@ export const TestEmail = ({ onDismiss }: TestEmailProps) => {
       await emailSettingsSendTestEmail({
         body: payload,
       })
-      toast({
-        title: 'Success',
-        description: 'Test email has been sent Successfully',
-        variant: 'default',
+      toast('Test email sent', {
+        description: `Check the inbox of ${payload.targetEmailAddress}.`,
+        intent: 'success',
       })
       queryClient.invalidateQueries({ queryKey: [QueryNames.GetRoles] })
       onCloseEvent()
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
-          description: "Test email wasn&apos;t successful.",
-          variant: 'destructive',
+        toast('Test email not sent', {
+          description: "The test email couldn't be sent. Check the SMTP settings.",
+          intent: 'danger',
         })
       }
     }
@@ -55,37 +72,66 @@ export const TestEmail = ({ onDismiss }: TestEmailProps) => {
 
   return (
     <Dialog open={open} onOpenChange={onCloseEvent}>
-      <DialogContent>
+      <DialogContent size="lg">
         <DialogHeader>
-          <DialogTitle>Send Test Email</DialogTitle>
+          <DialogTitle>Send a test email</DialogTitle>
+          <DialogDescription>
+            Sends one email with the saved settings, so you can check that delivery works.
+          </DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <section className="flex w-full flex-col space-y-5">
-            <Input
-              required
-              {...register('senderEmailAddress')}
-              placeholder="Sender Email Address"
-            />
-            <Input
-              required
-              {...register('targetEmailAddress')}
-              placeholder="Target Email Address"
-            />
-            <Input required {...register('subject')} placeholder="Subject" />
-            <Textarea placeholder="Body" {...register('body')} />
-          </section>
-          <DialogFooter className="mt-5">
-            <Button type="submit">Send</Button>
-            <Button
-              onClick={(e: { preventDefault: () => void }) => {
-                e.preventDefault()
-                onCloseEvent()
-              }}
-            >
-              Close
-            </Button>
-          </DialogFooter>
-        </form>
+        <DialogBody>
+          <form id={formId} className="form-grid form-grid--2" onSubmit={handleSubmit(onSubmit)}>
+            <Field required>
+              <FieldLabel>From</FieldLabel>
+              <FieldControl>
+                <Input
+                  type="email"
+                  {...register('senderEmailAddress')}
+                  placeholder="noreply@acme.com"
+                />
+              </FieldControl>
+            </Field>
+            <Field required>
+              <FieldLabel>To</FieldLabel>
+              <FieldControl>
+                <Input
+                  type="email"
+                  {...register('targetEmailAddress')}
+                  placeholder="you@acme.com"
+                />
+              </FieldControl>
+            </Field>
+            <Field required className="form-grid__full">
+              <FieldLabel>Subject</FieldLabel>
+              <FieldControl>
+                <Input {...register('subject')} placeholder="Testing our email settings" />
+              </FieldControl>
+            </Field>
+            <Field className="form-grid__full">
+              <FieldLabel>Body</FieldLabel>
+              <FieldControl>
+                <Textarea
+                  rows={5}
+                  placeholder="If you can read this, email works."
+                  {...register('body')}
+                />
+              </FieldControl>
+            </Field>
+          </form>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button intent="secondary">Close</Button>
+          </DialogClose>
+          <Button type="submit" form={formId} disabled={isSubmitting}>
+            {isSubmitting ? (
+              <Spinner size="sm" label="Sending test email" />
+            ) : (
+              <Send size={16} aria-hidden />
+            )}
+            {isSubmitting ? 'Sending…' : 'Send test email'}
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

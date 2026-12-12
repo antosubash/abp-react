@@ -6,11 +6,11 @@ A comprehensive, responsive carousel component for Puck CMS that supports images
 
 - **🎠 Multiple Content Types**: Images, text, buttons, and mixed content
 - **📱 Responsive Design**: Mobile-first approach with breakpoint-specific settings
-- **🎯 Auto-play**: Configurable auto-play with pause on hover
+- **🎯 Auto-play**: Configurable auto-play with a play/pause button; it waits while the pointer is over it and never starts for visitors who ask for reduced motion
 - **🎮 Navigation**: Previous/Next arrows and dots indicator
 - **♻️ Loop Support**: Seamless infinite scrolling
-- **🎨 Customizable**: Colors, spacing, typography, and layout options
-- **♿ Accessible**: ARIA labels, keyboard navigation, and screen reader support
+- **🎨 Customizable**: Colors, spacing, typography, and layout options. Left at their defaults, colors and radius come from the theme, so the block follows light/dark mode and the brand
+- **♿ Accessible**: built on nuvui's `Carousel` (the ARIA carousel pattern): named region, labelled slides, buttons for every control
 - **⚡ Performance**: Optimized with Next.js Image component and lazy loading
 
 ## Usage
@@ -106,14 +106,14 @@ const advancedCarouselProps = {
 | `showArrows` | `boolean` | `true` | Show navigation arrows |
 | `showDots` | `boolean` | `true` | Show dots indicator |
 | `loop` | `boolean` | `true` | Enable infinite loop |
-| `pauseOnHover` | `boolean` | `true` | Pause auto-play on hover |
+| `pauseOnHover` | `boolean` | `true` | Kept for saved pages. nuvui's carousel always pauses while the pointer is over it |
 | `height` | `string` | `'400px'` | Carousel height |
 | `width` | `string` | `'100%'` | Carousel width |
 | `maxWidth` | `string` | `'100%'` | Maximum width |
 | `padding` | `string` | `'0'` | Container padding |
-| `borderRadius` | `string` | `'8px'` | Border radius |
+| `borderRadius` | `string` | `'8px'` | Corner radius. `'8px'` uses the theme's radius |
 | `shadow` | `boolean` | `false` | Enable shadow effect |
-| `arrowColor` | `string` | `'#ffffff'` | Arrow color |
+| `arrowColor` | `string` | `'#ffffff'` | Arrow color. The default uses the themed glass buttons |
 | `arrowBackgroundColor` | `string` | `'rgba(0, 0, 0, 0.5)'` | Arrow background |
 | `dotColor` | `string` | `'rgba(255, 255, 255, 0.5)'` | Dot color |
 | `dotActiveColor` | `string` | `'#ffffff'` | Active dot color |
@@ -209,20 +209,20 @@ const minimalCarousel = {
 
 ## Accessibility
 
-The CarouselBlock component includes comprehensive accessibility features:
+The block is built on nuvui's `Carousel`, which follows the ARIA carousel pattern:
 
-- **ARIA Labels**: Proper labeling for screen readers
-- **Keyboard Navigation**: Arrow keys for navigation
-- **Focus Management**: Visible focus indicators
-- **Screen Reader Support**: Descriptive text and announcements
-- **Semantic HTML**: Proper heading hierarchy and structure
+- **Named region**: the carousel is a region named "Highlights"; each slide is a group named "1 of 3" and so on
+- **Buttons for every control**: previous, next, a dot per slide and, with auto-play, a play/pause button
+- **Hidden slides are inert**: Tab only reaches the slide in view
+- **Announcements**: moving with a button tells a screen reader which slide is showing
+- **Auto-play stops** when the keyboard reaches the carousel and doesn't start for visitors who ask for reduced motion
+- **Semantic HTML**: each slide title is an `h2`
 
 ## Performance
 
 - **Next.js Image Optimization**: Automatic image optimization
 - **Lazy Loading**: Images load as needed
-- **Efficient Rendering**: Optimized re-renders with React hooks
-- **Memory Management**: Proper cleanup of event listeners and intervals
+- **No resize listeners**: per-breakpoint heights and controls are chosen with CSS media queries, so server and browser render the same markup
 
 ## Browser Support
 
@@ -233,11 +233,10 @@ The CarouselBlock component includes comprehensive accessibility features:
 
 ## Dependencies
 
-- `embla-carousel-react`: Carousel functionality
+- `@nuvui/react`: `Carousel` and its parts, `Button`, `Empty`
 - `next/image`: Image optimization
 - `lucide-react`: Icons
-- `@/components/ui/carousel`: Base carousel components
-- `@/components/ui/button`: Button component
+- `carousel-block.css`: the block's own BEM styles, on the theme's tokens
 
 ## Contributing
 

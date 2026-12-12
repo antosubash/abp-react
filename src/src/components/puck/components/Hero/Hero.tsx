@@ -1,78 +1,121 @@
 'use client'
 
-import { HeroProps } from './HeroProps'
+import { blockStyle, customValue, toText } from '@/components/puck/core/blockStyle'
 import { cn } from '@/lib/utils'
+import { Button } from '@nuvui/react'
+import { useId } from 'react'
+import { HeroProps } from './HeroProps'
+import './hero.css'
 
-// Preset configurations
-const presets = {
-  'default': {
-    backgroundColor: '#0f172a',
-    backgroundOverlay: 'rgba(15, 23, 42, 0.7)',
-    textColor: '#ffffff',
+type ButtonStyle = NonNullable<HeroProps['buttonStyle']>
+type Shadow = NonNullable<HeroProps['shadow']>
+type Direction = NonNullable<HeroProps['gradientDirection']>
+
+/**
+ * What each preset decides when the editor left a value alone. The colors of
+ * each preset live in hero.css as theme tokens, so they follow light and dark
+ * mode; `theme` pins a preset to one of them.
+ */
+const presets: Record<
+  NonNullable<HeroProps['preset']>,
+  {
+    theme?: 'light' | 'dark'
+    showGradient: boolean
+    gradientDirection: Direction
+    buttonStyle: ButtonStyle
+    secondaryButtonStyle: ButtonStyle
+    shadow: Shadow
+  }
+> = {
+  default: {
     showGradient: true,
-    gradientDirection: 'to-br' as const,
-    gradientColors: '#667eea, #764ba2, #f093fb',
-    buttonStyle: 'primary' as const,
-    secondaryButtonStyle: 'outline' as const,
-    shadow: 'xl' as const,
+    gradientDirection: 'to-br',
+    buttonStyle: 'primary',
+    secondaryButtonStyle: 'outline',
+    shadow: 'xl',
   },
   'modern-gradient': {
-    backgroundColor: '#1e293b',
-    backgroundOverlay: 'rgba(30, 41, 59, 0.8)',
-    textColor: '#ffffff',
     showGradient: true,
-    gradientDirection: 'to-r' as const,
-    gradientColors: '#3b82f6, #8b5cf6, #ec4899',
-    buttonStyle: 'primary' as const,
-    secondaryButtonStyle: 'ghost' as const,
-    shadow: 'xl' as const,
+    gradientDirection: 'to-r',
+    buttonStyle: 'primary',
+    secondaryButtonStyle: 'ghost',
+    shadow: 'xl',
   },
   'dark-professional': {
-    backgroundColor: '#111827',
-    backgroundOverlay: 'rgba(17, 24, 39, 0.9)',
-    textColor: '#ffffff',
+    theme: 'dark',
     showGradient: false,
-    gradientDirection: 'to-r' as const,
-    gradientColors: '#374151, #1f2937',
-    buttonStyle: 'primary' as const,
-    secondaryButtonStyle: 'outline' as const,
-    shadow: 'lg' as const,
+    gradientDirection: 'to-r',
+    buttonStyle: 'primary',
+    secondaryButtonStyle: 'outline',
+    shadow: 'lg',
   },
   'light-clean': {
-    backgroundColor: '#ffffff',
-    backgroundOverlay: 'rgba(255, 255, 255, 0.1)',
-    textColor: '#1f2937',
+    theme: 'light',
     showGradient: false,
-    gradientDirection: 'to-r' as const,
-    gradientColors: '#f3f4f6, #e5e7eb',
-    buttonStyle: 'primary' as const,
-    secondaryButtonStyle: 'outline' as const,
-    shadow: 'md' as const,
+    gradientDirection: 'to-r',
+    buttonStyle: 'primary',
+    secondaryButtonStyle: 'outline',
+    shadow: 'md',
   },
   'bold-bright': {
-    backgroundColor: '#dc2626',
-    backgroundOverlay: 'rgba(220, 38, 38, 0.8)',
-    textColor: '#ffffff',
     showGradient: true,
-    gradientDirection: 'to-br' as const,
-    gradientColors: '#dc2626, #ea580c, #f59e0b',
-    buttonStyle: 'primary' as const,
-    secondaryButtonStyle: 'outline' as const,
-    shadow: 'xl' as const,
+    gradientDirection: 'to-br',
+    buttonStyle: 'primary',
+    secondaryButtonStyle: 'outline',
+    shadow: 'xl',
   },
-  'minimal': {
-    backgroundColor: '#f8fafc',
-    backgroundOverlay: 'rgba(248, 250, 252, 0.1)',
-    textColor: '#0f172a',
+  minimal: {
     showGradient: false,
-    gradientDirection: 'to-r' as const,
-    gradientColors: '#f1f5f9, #e2e8f0',
-    buttonStyle: 'outline' as const,
-    secondaryButtonStyle: 'ghost' as const,
-    shadow: 'sm' as const,
+    gradientDirection: 'to-r',
+    buttonStyle: 'outline',
+    secondaryButtonStyle: 'ghost',
+    shadow: 'sm',
   },
 }
 
+/*
+ * The colors the old presets and defaults were written with. A stored value
+ * equal to one of these was never picked by an editor, so the preset's theme
+ * colors are used in its place.
+ */
+const legacyBackgrounds = ['#0f172a', '#1e293b', '#111827', '#ffffff', '#dc2626', '#f8fafc']
+const legacyOverlays = [
+  'rgba(15, 23, 42, 0.7)',
+  'rgba(30, 41, 59, 0.8)',
+  'rgba(17, 24, 39, 0.9)',
+  'rgba(255, 255, 255, 0.1)',
+  'rgba(220, 38, 38, 0.8)',
+  'rgba(248, 250, 252, 0.1)',
+]
+const legacyTextColors = ['#ffffff', '#1f2937', '#0f172a']
+const legacyGradients = [
+  '#667eea, #764ba2, #f093fb',
+  '#3b82f6, #8b5cf6, #ec4899',
+  '#374151, #1f2937',
+  '#f3f4f6, #e5e7eb',
+  '#dc2626, #ea580c, #f59e0b',
+  '#f1f5f9, #e2e8f0',
+]
+
+const directions: Record<Direction, string> = {
+  'to-r': 'to right',
+  'to-l': 'to left',
+  'to-t': 'to top',
+  'to-b': 'to bottom',
+  'to-tr': 'to top right',
+  'to-tl': 'to top left',
+  'to-br': 'to bottom right',
+  'to-bl': 'to bottom left',
+}
+
+const intents: Record<ButtonStyle, 'primary' | 'secondary' | 'ghost'> = {
+  primary: 'primary',
+  secondary: 'secondary',
+  outline: 'secondary',
+  ghost: 'ghost',
+}
+
+/** A full-width opening section with a title, a line of copy and up to two calls to action. */
 export const Hero = ({
   preset = 'default',
   title,
@@ -101,191 +144,104 @@ export const Hero = ({
   borderRadius = '0px',
   shadow,
 }: HeroProps) => {
-  // Apply preset configuration
-  const presetConfig = presets[preset]
-  const finalBackgroundColor = backgroundColor || presetConfig.backgroundColor
-  const finalBackgroundOverlay = backgroundOverlay || presetConfig.backgroundOverlay
-  const finalTextColor = textColor || presetConfig.textColor
+  const titleId = useId()
+  const presetConfig = presets[preset] ?? presets.default
+
   const finalShowGradient = showGradient !== undefined ? showGradient : presetConfig.showGradient
-  const finalGradientDirection = gradientDirection || presetConfig.gradientDirection
-  const finalGradientColors = gradientColors || presetConfig.gradientColors
+  const finalDirection = directions[gradientDirection || presetConfig.gradientDirection] ?? 'to right'
   const finalButtonStyle = buttonStyle || presetConfig.buttonStyle
   const finalSecondaryButtonStyle = secondaryButtonStyle || presetConfig.secondaryButtonStyle
   const finalShadow = shadow || presetConfig.shadow
 
-  // Ensure text props are always strings
-  const safeTitle = typeof title === 'string' ? title : 
-                   typeof title === 'object' && title !== null ? JSON.stringify(title) :
-                   'Hero Title'
-  const safeSubtitle = typeof subtitle === 'string' ? subtitle : 
-                      typeof subtitle === 'object' && subtitle !== null ? JSON.stringify(subtitle) :
-                      ''
-  const safeButtonText = typeof buttonText === 'string' ? buttonText : 
-                        typeof buttonText === 'object' && buttonText !== null ? JSON.stringify(buttonText) :
-                        'Get Started'
-  const safeSecondaryButtonText = typeof secondaryButtonText === 'string' ? secondaryButtonText : 
-                                 typeof secondaryButtonText === 'object' && secondaryButtonText !== null ? JSON.stringify(secondaryButtonText) :
-                                 'Learn More'
+  const image = backgroundImage?.trim() ?? ''
+  const customBackground = customValue(backgroundColor, ...legacyBackgrounds)
+  const customOverlay = customValue(backgroundOverlay, ...legacyOverlays)
+  const customText = customValue(textColor, ...legacyTextColors)
+  const customGradient = customValue(gradientColors, ...legacyGradients)
 
-  // Generate background style
-  const getBackgroundStyle = () => {
-    if (backgroundImage && backgroundImage.trim()) {
-      return {
-        backgroundImage: `url(${backgroundImage})`,
-      }
-    }
-    
-    if (finalShowGradient && finalGradientColors) {
-      const colors = finalGradientColors.split(',').map(c => c.trim()).join(', ')
-      return {
-        background: `linear-gradient(${finalGradientDirection}, ${colors})`,
-      }
-    }
-    
-    return {
-      backgroundColor: finalBackgroundColor,
-    }
-  }
+  const safeTitle = toText(title, 'Hero Title')
+  const safeSubtitle = toText(subtitle)
+  const safeButtonText = toText(buttonText, 'Get Started')
+  const safeSecondaryButtonText = toText(secondaryButtonText, 'Learn More')
 
-  // Generate Tailwind classes
-  const heroClasses = cn(
-    'relative flex flex-col justify-center items-center overflow-hidden transition-all duration-300 ease-in-out',
-    {
-      'shadow-sm': finalShadow === 'sm',
-      'shadow-md': finalShadow === 'md',
-      'shadow-lg': finalShadow === 'lg',
-      'shadow-xl': finalShadow === 'xl',
-      'shadow-2xl': finalShadow === '2xl',
-    },
-    {
-      'animate-fade-in': animation === 'fade-in',
-      'animate-slide-up': animation === 'slide-up',
-      'animate-slide-down': animation === 'slide-down',
-    }
-  )
+  const usesGradient = !image && finalShowGradient
+  const showOverlay = Boolean(image) || (finalShowGradient && Boolean(customOverlay))
 
-  const contentClasses = cn(
-    'relative z-10 max-w-6xl w-full px-6',
-    {
-      'text-center': alignment === 'center',
-      'text-left': alignment === 'left',
-      'text-right': alignment === 'right',
-    }
-  )
+  const rootStyle = blockStyle({
+    minHeight,
+    padding,
+    borderRadius,
+    '--puck-hero-direction': finalDirection,
+    '--puck-hero-fg': customText,
+    '--puck-hero-solid': customBackground,
+    '--puck-hero-gradient': customGradient
+      ? `linear-gradient(${finalDirection}, ${customGradient
+          .split(',')
+          .map((c) => c.trim())
+          .join(', ')})`
+      : undefined,
+  })
 
-  const titleClasses = cn(
-    'font-bold leading-tight tracking-tight mb-4',
-    {
-      'text-2xl md:text-3xl lg:text-4xl': titleSize === 'small',
-      'text-3xl md:text-4xl lg:text-5xl': titleSize === 'medium',
-      'text-4xl md:text-5xl lg:text-6xl': titleSize === 'large',
-      'text-5xl md:text-6xl lg:text-7xl': titleSize === 'xl',
-    }
-  )
-
-  const subtitleClasses = cn(
-    'opacity-90 leading-relaxed max-w-2xl mx-auto mb-8',
-    {
-      'text-base md:text-lg': subtitleSize === 'small',
-      'text-lg md:text-xl': subtitleSize === 'medium',
-      'text-xl md:text-2xl': subtitleSize === 'large',
-    }
-  )
-
-  const buttonClasses = (style: string) => cn(
-    'inline-flex items-center justify-center px-6 py-3 rounded-lg font-semibold text-base min-w-[120px] transition-all duration-200 ease-in-out hover:-translate-y-0.5 hover:shadow-lg',
-    {
-      'bg-gradient-to-r from-blue-600 to-purple-600 text-white hover:from-blue-700 hover:to-purple-700': style === 'primary',
-      'bg-gradient-to-r from-gray-600 to-gray-700 text-white hover:from-gray-700 hover:to-gray-800': style === 'secondary',
-      'bg-transparent text-current border-2 border-current hover:bg-white/10 hover:border-white/80': style === 'outline',
-      'bg-transparent text-current hover:bg-white/10': style === 'ghost',
-    }
-  )
-
-  const buttonContainerClasses = cn(
-    'flex gap-4 justify-center flex-wrap',
-    {
-      'justify-start': alignment === 'left',
-      'justify-end': alignment === 'right',
-      'flex-col items-center md:flex-row': true, // Responsive button layout
-    }
+  const renderAction = (text: string, href: string, style: ButtonStyle) => (
+    <Button
+      asChild
+      size="lg"
+      intent={intents[style]}
+      className={cn('puck-hero__action', `puck-hero__action--${style}`)}
+    >
+      <a href={href || '#'}>{text}</a>
+    </Button>
   )
 
   return (
-    <div
-      className={heroClasses}
-      style={{
-        minHeight,
-        padding,
-        borderRadius,
-        color: finalTextColor,
-      }}
-      role="banner"
-      aria-label="Hero section"
+    <section
+      className={cn(
+        'puck-hero',
+        `puck-hero--preset-${preset in presets ? preset : 'default'}`,
+        `puck-hero--align-${alignment}`,
+        `puck-hero--title-${titleSize}`,
+        `puck-hero--subtitle-${subtitleSize}`,
+        `puck-hero--shadow-${finalShadow}`,
+        animation !== 'none' && `puck-hero--animate-${animation}`,
+        usesGradient && 'puck-hero--gradient',
+        image && 'puck-hero--image'
+      )}
+      data-theme={presetConfig.theme}
+      style={rootStyle}
+      aria-labelledby={titleId}
     >
-      {/* Background Image */}
-      {backgroundImage && backgroundImage.trim() && (
+      <div
+        className="puck-hero__backdrop"
+        style={image ? { backgroundImage: `url(${JSON.stringify(image)})` } : undefined}
+        aria-hidden="true"
+      />
+      {!image && <div className="puck-hero__grid" aria-hidden="true" />}
+      {showOverlay && (
         <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat z-0"
-          style={getBackgroundStyle()}
+          className="puck-hero__overlay"
+          style={customOverlay ? { background: customOverlay } : undefined}
           aria-hidden="true"
         />
       )}
-      
-      {/* Background Color/Gradient */}
-      {(!backgroundImage || !backgroundImage.trim()) && (
-        <div
-          className="absolute inset-0 z-0"
-          style={getBackgroundStyle()}
-          aria-hidden="true"
-        />
-      )}
-      
-      {/* Overlay */}
-      {(backgroundImage || finalShowGradient) && finalBackgroundOverlay && (
-        <div
-          className="absolute inset-0 z-5"
-          style={{ backgroundColor: finalBackgroundOverlay }}
-          aria-hidden="true"
-        />
-      )}
-      
-      {/* Content */}
-      <div className={contentClasses}>
-        <h1 className={titleClasses}>
+
+      <div className="puck-hero__content">
+        <h1 id={titleId} className="puck-hero__title">
           {safeTitle}
         </h1>
-        
-        {safeSubtitle && (
-          <p className={subtitleClasses}>
-            {safeSubtitle}
-          </p>
-        )}
-        
-        {(showButton || showSecondaryButton) && (
-          <div className={buttonContainerClasses}>
-            {showButton && safeButtonText && (
-              <a
-                href={buttonLink}
-                className={buttonClasses(finalButtonStyle)}
-                aria-label={`Primary action: ${safeButtonText}`}
-              >
-                {safeButtonText}
-              </a>
-            )}
-            
-            {showSecondaryButton && safeSecondaryButtonText && (
-              <a
-                href={secondaryButtonLink}
-                className={buttonClasses(finalSecondaryButtonStyle)}
-                aria-label={`Secondary action: ${safeSecondaryButtonText}`}
-              >
-                {safeSecondaryButtonText}
-              </a>
-            )}
+
+        {safeSubtitle && <p className="puck-hero__subtitle">{safeSubtitle}</p>}
+
+        {((showButton && safeButtonText) || (showSecondaryButton && safeSecondaryButtonText)) && (
+          <div className="puck-hero__actions">
+            {showButton &&
+              safeButtonText &&
+              renderAction(safeButtonText, buttonLink, finalButtonStyle)}
+            {showSecondaryButton &&
+              safeSecondaryButtonText &&
+              renderAction(safeSecondaryButtonText, secondaryButtonLink, finalSecondaryButtonStyle)}
           </div>
         )}
       </div>
-    </div>
+    </section>
   )
 }

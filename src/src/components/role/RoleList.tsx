@@ -1,23 +1,30 @@
 'use client'
 import { IdentityRoleDto, IdentityRoleUpdateDto } from '@/client'
+import { CustomTable } from '@/components/shared/CustomTable'
+import ErrorState from '@/components/shared/ErrorState'
+import { Search } from '@/components/shared/Search'
 import { QueryNames } from '@/lib/hooks/QueryConstants'
 import { useRoles } from '@/lib/hooks/useRoles'
 import { Permissions, USER_ROLE } from '@/lib/utils'
+import { Badge } from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ColumnDef, PaginationState, getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { Eye, EyeOff, Lock, Shield, ShieldCheck, Sparkles } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { PermissionActions } from '../permission/PermissionActions'
-import { CustomTable } from '../ui/CustomTable'
-import Error from '../ui/Error'
-import Loader from '../ui/Loader'
-import { Search } from '../ui/Search'
-import { useToast } from '../ui/use-toast'
 import { DeleteRole } from './DeleteRole'
 import { RoleEdit } from './RoleEdit'
-import { RolePermission } from './RolePermission'
+import './role-list.css'
+
+const formatDate = (value?: string) => {
+  if (!value) return '—'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? '—'
+    : date.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+}
 
 export const RoleList = () => {
-  const { toast } = useToast()
   const [searchStr, setSearchStr] = useState<string | undefined>()
   const [roleActionDialog, setRoleActionDialog] = useState<{
     roleId: string
@@ -35,8 +42,7 @@ export const RoleList = () => {
       pageIndex,
       pageSize,
     }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pageIndex, pageSize, toast]
+    [pageIndex, pageSize]
   )
 
   const { isLoading, data, isError } = useRoles(pageIndex, pageSize, searchStr)
@@ -45,66 +51,109 @@ export const RoleList = () => {
   const defaultColumns: ColumnDef<IdentityRoleDto>[] = useMemo(
     () => [
       {
-        header: 'Role Management',
-        columns: [
-          {
-            accessorKey: 'actions',
-            header: 'Actions',
-            cell: (info) => {
-              return (
-                <PermissionActions
-                  actions={[
-                                         {
-                       icon: 'permission',
-                       policy: Permissions.ROLES_MANAGE_PERMISSIONS,
-                       callback: () => {
-                         window.location.href = `/admin/permissions/role/${info.row.original.name}`
-                       },
-                     },
-                    {
-                      icon: 'pencil',
-                      policy: Permissions.ROLES_UPDATE,
-                      callback: () => {
-                        setRoleActionDialog({
-                          roleId: info.row.original.id as string,
-                          roleDto: info.row.original as IdentityRoleUpdateDto,
-                          dialogType: 'edit',
-                        })
-                      },
+        accessorKey: 'name',
+        header: 'Role',
+        cell: (info) => {
+          const role = info.row.original
+          const isAdmin = !!role.name?.includes(USER_ROLE.ADMIN)
+          return (
+            <div className="role-list__identity">
+              <span
+                className={`role-list__icon${isAdmin ? ' role-list__icon--admin' : ''}`}
+                aria-hidden="true"
+              >
+                {isAdmin ? <ShieldCheck size={16} /> : <Shield size={16} />}
+              </span>
+              <span className="role-list__name">{role.name}</span>
+              {role.isStatic && (
+                <Badge variant="outline">
+                  <Lock size={12} aria-hidden />
+                  System
+                </Badge>
+              )}
+            </div>
+          )
+        },
+      },
+      {
+        id: 'is_default',
+        header: 'Assignment',
+        cell: (info) =>
+          info.row.original?.isDefault ? (
+            <Badge intent="primary">
+              <Sparkles size={12} aria-hidden />
+              Default
+            </Badge>
+          ) : (
+            <Badge variant="outline">Manual</Badge>
+          ),
+      },
+      {
+        id: 'is_public',
+        header: 'Visibility',
+        cell: (info) =>
+          info.row.original?.isPublic ? (
+            <Badge intent="success" variant="outline">
+              <Eye size={12} aria-hidden />
+              Public
+            </Badge>
+          ) : (
+            <Badge variant="outline">
+              <EyeOff size={12} aria-hidden />
+              Private
+            </Badge>
+          ),
+      },
+      {
+        id: 'created',
+        header: 'Created',
+        cell: (info) => (
+          <span className="text-sm text-muted">{formatDate(info.row.original.creationTime)}</span>
+        ),
+      },
+      {
+        id: 'actions',
+        header: () => <span className="sr-only">Actions</span>,
+        cell: (info) => {
+          return (
+            <div className="role-list__actions">
+              <PermissionActions
+                actions={[
+                  {
+                    icon: 'permission',
+                    policy: Permissions.ROLES_MANAGE_PERMISSIONS,
+                    callback: () => {
+                      window.location.href = `/admin/permissions/role/${info.row.original.name}`
                     },
-                    {
-                      icon: 'trash',
-                      policy: Permissions.ROLES_DELETE,
-                      visible: info.row.original.name?.includes(USER_ROLE.ADMIN),
-                      callback: () => {
-                        setRoleActionDialog({
-                          roleId: info.row.original.id as string,
-                          roleDto: info.row.original as IdentityRoleUpdateDto,
-                          dialogType: 'delete',
-                        })
-                      },
+                  },
+                  {
+                    icon: 'pencil',
+                    policy: Permissions.ROLES_UPDATE,
+                    callback: () => {
+                      setRoleActionDialog({
+                        roleId: info.row.original.id as string,
+                        roleDto: info.row.original as IdentityRoleUpdateDto,
+                        dialogType: 'edit',
+                      })
                     },
-                  ]}
-                />
-              )
-            },
-          },
-          {
-            accessorKey: 'name',
-            header: 'Name',
-            cell: (info) => info.getValue(),
-          },
-          {
-            accessorKey: 'is_default',
-            header: 'Is Default',
-            cell: (info) => (info.row.original?.isDefault ? 'Yes' : 'No'),
-          },
-          {
-            accessorKey: 'is_public',
-            header: 'Is Public',
-            cell: (info) => (info.row.original?.isPublic ? 'Yes' : 'No'),
-          },
-        ],
+                  },
+                  {
+                    icon: 'trash',
+                    policy: Permissions.ROLES_DELETE,
+                    visible: !info.row.original.name?.includes(USER_ROLE.ADMIN),
+                    callback: () => {
+                      setRoleActionDialog({
+                        roleId: info.row.original.id as string,
+                        roleDto: info.row.original as IdentityRoleUpdateDto,
+                        dialogType: 'delete',
+                      })
+                    },
+                  },
+                ]}
+              />
+            </div>
+          )
+        },
       },
     ],
     []
@@ -126,11 +175,10 @@ export const RoleList = () => {
     manualPagination: true,
   })
 
-  if (isLoading) return <Loader />
-  if (isError) return <Error />
+  const totalCount = data?.totalCount ?? 0
 
   return (
-    <>
+    <section className="role-list" aria-label="Roles">
       {roleActionDialog?.dialogType === 'edit' && (
         <RoleEdit
           roleId={roleActionDialog.roleId}
@@ -155,12 +203,37 @@ export const RoleList = () => {
       )}
       {/* Permission navigation is handled by RolePermission component */}
 
-      <Search onUpdate={onSearchUpdateEvent} value={searchStr ?? ''} />
-      <CustomTable<IdentityRoleDto>
-        table={table}
-        totalCount={data?.totalCount ?? 0}
-        pageSize={pageSize}
-      />
-    </>
+      <div className="role-list__toolbar">
+        <Search
+          onUpdate={onSearchUpdateEvent}
+          value={searchStr ?? ''}
+          placeholder="Search roles…"
+          label="Search roles"
+          className="role-list__search"
+        />
+        {!isLoading && !isError && (
+          <p className="role-list__count" role="status">
+            <strong>{totalCount}</strong> {totalCount === 1 ? 'role' : 'roles'}
+            {searchStr && <> matching &ldquo;{searchStr}&rdquo;</>}
+          </p>
+        )}
+      </div>
+
+      {isError ? (
+        <ErrorState
+          title="Couldn't load the roles"
+          description="Check your connection and try again in a moment."
+        />
+      ) : (
+        <CustomTable<IdentityRoleDto>
+          table={table}
+          totalCount={totalCount}
+          pageSize={pageSize}
+          isLoading={isLoading}
+          aria-label="Roles"
+          emptyStateMessage={searchStr ? `No roles match “${searchStr}”` : 'No roles yet'}
+        />
+      )}
+    </section>
   )
 }

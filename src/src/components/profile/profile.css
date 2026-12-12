@@ -1,0 +1,168 @@
+/* ---------------- Profile header ---------------- */
+
+.profile-header {
+  --nuv-card-gap: calc(var(--spacing) * 4);
+  padding-block-start: 0;
+  overflow: hidden;
+}
+
+.profile-header__banner {
+  position: relative;
+  block-size: 7rem;
+  background:
+    linear-gradient(180deg, transparent 0%, color-mix(in oklab, var(--color-surface) 75%, transparent) 100%),
+    var(--app-gradient);
+  opacity: 0.85;
+}
+
+/* The same faint grid as the dashboard's welcome panel. */
+.profile-header__banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--app-hairline) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-hairline) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask: radial-gradient(ellipse at 80% 0%, black, transparent 75%);
+  mask: radial-gradient(ellipse at 80% 0%, black, transparent 75%);
+}
+
+@media (min-width: 48rem) {
+  .profile-header__banner {
+    block-size: 8.5rem;
+  }
+}
+
+.profile-header__body {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(var(--spacing) * 4);
+  margin-block-start: -3rem;
+  padding-inline: var(--nuv-card-padding);
+}
+
+.profile-header__avatar {
+  --nuv-avatar-size: 5.5rem;
+  --nuv-avatar-font-size: var(--text-2xl);
+  --nuv-avatar-bg: var(--color-primary);
+  --nuv-avatar-fg: var(--color-primary-foreground);
+  flex: none;
+  box-shadow:
+    0 0 0 4px var(--color-surface),
+    0 16px 40px -16px var(--app-glow);
+}
+
+.profile-header__avatar-skeleton {
+  inline-size: 5.5rem;
+  block-size: 5.5rem;
+  flex: none;
+}
+
+.profile-header__identity {
+  display: grid;
+  gap: calc(var(--spacing) * 1);
+  flex: 1 1 14rem;
+  min-inline-size: 0;
+  padding-block-end: calc(var(--spacing) * 1);
+}
+
+.profile-header__name {
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.6rem);
+  font-weight: var(--font-weight-bold);
+}
+
+.profile-header__name-skeleton {
+  inline-size: min(14rem, 70%);
+}
+
+.profile-header__meta-skeleton {
+  inline-size: min(20rem, 90%);
+}
+
+.profile-header__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 1) calc(var(--spacing) * 4);
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+.profile-header__email {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  min-inline-size: 0;
+}
+
+.profile-header__badges {
+  padding-block-end: calc(var(--spacing) * 1);
+}
+
+.profile-header__nav {
+  display: flex;
+  gap: calc(var(--spacing) * 1);
+  margin-inline: var(--nuv-card-padding);
+  padding-block-start: calc(var(--spacing) * 3);
+  border-block-start: 1px solid var(--color-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.profile-header__link {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-block-size: var(--nuv-touch-size);
+  padding-inline: calc(var(--spacing) * 3);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-muted-foreground);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile-header__link {
+    transition:
+      background-color var(--nuv-duration-base) var(--ease-out),
+      color var(--nuv-duration-base) var(--ease-out);
+  }
+}
+
+@media (hover: hover) {
+  .profile-header__link:hover {
+    color: var(--color-foreground);
+    background: var(--color-muted);
+  }
+}
+
+.profile-header__link[aria-current='page'] {
+  color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 10%, transparent);
+}
+
+/* ---------------- Profile forms ---------------- */
+
+.profile-form__icon {
+  color: var(--color-primary);
+}
+
+.profile-form__skeleton-label {
+  inline-size: 30%;
+}
+
+.profile-form__skeleton-input {
+  block-size: 2.5rem;
+}
+
+.profile-form__match {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  color: var(--color-success);
+}

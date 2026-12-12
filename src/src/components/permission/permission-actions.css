@@ -1,0 +1,24 @@
+.permission-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.permission-actions__button {
+  --nuv-button-fg: var(--color-muted-foreground);
+  --nuv-button-padding-inline: calc(var(--spacing) * 2);
+}
+
+.permission-actions__button--danger {
+  --nuv-button-bg-hover: color-mix(in oklab, var(--color-danger) 12%, transparent);
+}
+
+@media (hover: hover) {
+  .permission-actions__button:hover {
+    --nuv-button-fg: var(--color-foreground);
+  }
+
+  .permission-actions__button--danger:hover {
+    --nuv-button-fg: var(--color-danger);
+  }
+}

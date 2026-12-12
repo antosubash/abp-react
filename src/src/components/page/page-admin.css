@@ -1,0 +1,43 @@
+/* Shared bits of the CMS page dialogs (AddPage, PageEdit, DeletePage). */
+
+.page-admin {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+.page-admin__title {
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+  min-inline-size: 0;
+}
+
+/* Code fields (HTML, script, style) read better in the mono font. */
+.page-admin__code :is(input, textarea) {
+  font-family: var(--font-mono);
+}
+
+.page-admin__danger-tile {
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border-radius: var(--radius-lg);
+  color: var(--color-danger);
+  background: color-mix(in oklab, var(--color-danger) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-danger) 28%, transparent);
+}
+
+.page-admin__confirm {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.page-admin__subject {
+  display: grid;
+  gap: 2px;
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background: color-mix(in oklab, var(--color-muted) 60%, transparent);
+  overflow-wrap: anywhere;
+}

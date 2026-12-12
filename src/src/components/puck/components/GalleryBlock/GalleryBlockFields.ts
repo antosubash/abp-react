@@ -38,7 +38,7 @@ export const GalleryBlockFields = {
   },
   borderRadius: {
     type: 'text' as const,
-    label: 'Border Radius (CSS value)',
+    label: 'Corner Radius (CSS value; 8px follows the theme)',
   },
   shadow: {
     type: 'select' as const,
@@ -69,8 +69,8 @@ export const GalleryBlockFields = {
     type: 'select' as const,
     label: 'Lightbox Theme',
     options: [
-      { label: 'Light', value: 'light' },
-      { label: 'Dark', value: 'dark' },
+      { label: 'Match site theme', value: 'light' },
+      { label: 'Always dark', value: 'dark' },
     ],
   },
   showCaptions: {

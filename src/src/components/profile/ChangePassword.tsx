@@ -1,14 +1,35 @@
 'use client'
 import { ProfileChangePasswordData, profileChangePassword } from '@/client'
-import { useState } from 'react'
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  PasswordInput,
+  Separator,
+  Spinner,
+  toast,
+} from '@nuvui/react'
+import { CircleCheck, KeyRound } from 'lucide-react'
+import { useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Button } from '../ui/button'
-import { Input } from '../ui/input'
-import { useToast } from '../ui/use-toast'
+import './profile.css'
 
 export const ChangePassword = () => {
-  const { toast } = useToast()
-  const { handleSubmit, register } = useForm()
+  const {
+    handleSubmit,
+    register,
+    formState: { isSubmitting },
+  } = useForm()
+  const formId = useId()
   const [password, setPassword] = useState<{
     newPassword: string
     confirmNewPassword: string
@@ -19,27 +40,24 @@ export const ChangePassword = () => {
 
   const onSubmit = async (data: unknown) => {
     if (shouldDisabled()) {
-      toast({
-        title: 'Password Incorrect',
-        description: 'Please check New Password and Confirm New Password',
-        variant: 'destructive',
+      toast('Passwords don’t match', {
+        description: 'Please check New password and Confirm new password.',
+        intent: 'danger',
       })
       return
     }
     try {
       const requestBody = data as ProfileChangePasswordData
       await profileChangePassword(requestBody)
-      toast({
-        title: 'Success',
-        description: 'Password has been updated successfully.',
-        variant: 'default',
+      toast('Password changed', {
+        description: 'Use your new password the next time you sign in.',
+        intent: 'success',
       })
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
-          description: "Password update wasn&apos;t successful.",
-          variant: 'destructive',
+        toast('Password not changed', {
+          description: "Password update wasn't successful. Check your current password.",
+          intent: 'danger',
         })
       }
     }
@@ -53,40 +71,81 @@ export const ChangePassword = () => {
 
     return false
   }
-  return (
-    <section className="mt-10">
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
-        <Input
-          type="password"
-          required
-          {...register('currentPassword')}
-          placeholder="Current password"
-        />
-        <Input
-          type="password"
-          {...register('newPassword')}
-          placeholder="New password"
-          onChange={(e) =>
-            setPassword({
-              ...password,
-              newPassword: e.target.value,
-            })
-          }
-        />
-        <Input
-          type="password"
-          {...register('confirmNewPassword')}
-          placeholder="Confirm new password"
-          onChange={(e) => {
-            setPassword({
-              ...password,
-              confirmNewPassword: e.target.value,
-            })
-          }}
-        />
 
-        <Button type="submit">Save</Button>
-      </form>
-    </section>
+  const confirmed = password.confirmNewPassword.trim()
+  const mismatch = confirmed !== '' && password.newPassword.trim() !== confirmed
+  const matches = confirmed !== '' && !mismatch
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle asChild>
+          <h2 className="cluster">
+            <KeyRound size={18} aria-hidden className="profile-form__icon" />
+            Password
+          </h2>
+        </CardTitle>
+        <CardDescription>
+          Enter your current password, then choose a new one you don&apos;t use anywhere else.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form id={formId} className="form-grid form-grid--2" onSubmit={handleSubmit(onSubmit)}>
+          <Field required className="form-grid__full">
+            <FieldLabel>Current password</FieldLabel>
+            <FieldControl>
+              <PasswordInput {...register('currentPassword')} autoComplete="current-password" />
+            </FieldControl>
+          </Field>
+          <Field>
+            <FieldLabel>New password</FieldLabel>
+            <FieldControl>
+              <PasswordInput
+                {...register('newPassword')}
+                autoComplete="new-password"
+                onChange={(e) =>
+                  setPassword({
+                    ...password,
+                    newPassword: e.target.value,
+                  })
+                }
+              />
+            </FieldControl>
+            <FieldDescription>Mix upper and lower case letters, digits and symbols.</FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel>Confirm new password</FieldLabel>
+            <FieldControl>
+              <PasswordInput
+                {...register('confirmNewPassword')}
+                autoComplete="new-password"
+                onChange={(e) => {
+                  setPassword({
+                    ...password,
+                    confirmNewPassword: e.target.value,
+                  })
+                }}
+              />
+            </FieldControl>
+            {matches && (
+              <FieldDescription>
+                <span className="profile-form__match">
+                  <CircleCheck size={14} aria-hidden />
+                  Passwords match
+                </span>
+              </FieldDescription>
+            )}
+            <FieldError aria-live="polite">{mismatch ? 'The passwords don’t match yet.' : ''}</FieldError>
+          </Field>
+        </form>
+      </CardContent>
+      <Separator />
+      <CardFooter>
+        <Button type="submit" form={formId} disabled={isSubmitting}>
+          {isSubmitting && <Spinner size="sm" label="Updating password" />}
+          {isSubmitting ? 'Updating…' : 'Update password'}
+        </Button>
+      </CardFooter>
+    </Card>
   )
 }

@@ -84,7 +84,9 @@ export const config = {
      * - api (API routes)
      * - _next/static (static files)
      * - favicon.ico (favicon file)
+     * - img/ and other static image files in public/ (the image optimizer fetches these
+     *   without the visitor's cookies, so a tenant redirect would break every <Image>)
      */
-    '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    '/((?!api|_next/static|_next/image|favicon.ico|img/|.*\\.(?:png|jpe?g|gif|svg|webp|avif|ico)$).*)',
   ],
 }

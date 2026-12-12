@@ -1,8 +1,24 @@
 'use client'
 
-import Image from 'next/image'
+import type { CSSProperties } from 'react'
 import { useState } from 'react'
+import Image from 'next/image'
+import { ZoomIn } from 'lucide-react'
+import { AspectRatio, Skeleton } from '@nuvui/react'
+import { cn } from '@/lib/utils'
 import { GalleryItemProps } from './GalleryItemProps'
+import './gallery-block.css'
+
+const RATIOS: Record<NonNullable<GalleryItemProps['aspectRatio']>, number | undefined> = {
+  auto: undefined,
+  square: 1,
+  '16:9': 16 / 9,
+  '4:3': 4 / 3,
+  '3:2': 3 / 2,
+}
+
+/** The radius saved by default; left alone, the theme's radius is used. */
+const DEFAULT_RADIUS = '8px'
 
 export const GalleryItem = ({
   item,
@@ -10,104 +26,75 @@ export const GalleryItem = ({
   showCaption = true,
   aspectRatio = 'auto',
   hoverEffect = 'zoom',
-  borderRadius = '8px',
+  borderRadius = DEFAULT_RADIUS,
   shadow = false,
 }: GalleryItemProps) => {
   const [isLoaded, setIsLoaded] = useState(false)
+  const ratio = RATIOS[aspectRatio]
 
-  const getAspectRatioClass = () => {
-    switch (aspectRatio) {
-      case 'square':
-        return 'aspect-square'
-      case '16:9':
-        return 'aspect-video'
-      case '4:3':
-        return 'aspect-[4/3]'
-      case '3:2':
-        return 'aspect-[3/2]'
-      default:
-        return ''
-    }
-  }
-
-  const getHoverEffectClass = () => {
-    switch (hoverEffect) {
-      case 'zoom':
-        return 'hover:scale-105 transition-transform duration-300'
-      case 'overlay':
-        return 'group'
-      default:
-        return ''
-    }
-  }
-
-  const handleClick = () => {
-    if (onClick) {
-      onClick(item)
-    }
-  }
+  const image = ratio ? (
+    <Image
+      src={item.src}
+      alt={item.alt}
+      fill
+      sizes="(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw"
+      className={cn('gallery-item__image', isLoaded && 'gallery-item__image--loaded')}
+      onLoad={() => setIsLoaded(true)}
+    />
+  ) : (
+    <Image
+      src={item.src}
+      alt={item.alt}
+      width={item.width || 800}
+      height={item.height || 600}
+      sizes="(min-width: 64rem) 33vw, (min-width: 48rem) 50vw, 100vw"
+      className={cn('gallery-item__image', isLoaded && 'gallery-item__image--loaded')}
+      onLoad={() => setIsLoaded(true)}
+    />
+  )
 
   return (
-    <div
-      className={`
-        relative overflow-hidden cursor-pointer
-        ${getAspectRatioClass()}
-        ${getHoverEffectClass()}
-        ${shadow ? 'shadow-lg hover:shadow-xl' : ''}
-        transition-all duration-300 ease-out
-      `}
-      style={{
-        borderRadius,
-      }}
-      onClick={handleClick}
+    <figure
+      className={cn(
+        'gallery-item',
+        `gallery-item--${hoverEffect}`,
+        shadow && 'gallery-item--shadow',
+        onClick && 'gallery-item--interactive'
+      )}
+      style={
+        {
+          '--gallery-item-radius':
+            borderRadius && borderRadius !== DEFAULT_RADIUS ? borderRadius : undefined,
+        } as CSSProperties
+      }
     >
-      <Image
-        src={item.src}
-        alt={item.alt}
-        width={item.width || 800}
-        height={item.height || 600}
-        className={`
-          w-full h-full object-cover
-          ${isLoaded ? 'opacity-100' : 'opacity-0'}
-          transition-opacity duration-300
-        `}
-        onLoad={() => setIsLoaded(true)}
-        priority={false}
-      />
+      <div className="gallery-item__frame" aria-busy={!isLoaded || undefined}>
+        {ratio ? <AspectRatio ratio={ratio}>{image}</AspectRatio> : image}
 
-      {/* Loading skeleton */}
-      {!isLoaded && (
-        <div className="absolute inset-0 bg-gray-200 animate-pulse" />
-      )}
+        {/* Loading skeleton */}
+        {!isLoaded && <Skeleton className="gallery-item__skeleton" />}
 
-      {/* Overlay effect */}
-      {hoverEffect === 'overlay' && (
-        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors duration-300 flex items-center justify-center">
-          <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-white text-center">
-            <svg
-              className="w-8 h-8 mx-auto mb-2"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"
-              />
-            </svg>
-            <span className="text-sm font-medium">View</span>
+        {/* Overlay effect */}
+        {hoverEffect === 'overlay' && (
+          <div className="gallery-item__overlay" aria-hidden="true">
+            <ZoomIn size={28} />
+            <span className="gallery-item__overlay-label">View</span>
           </div>
-        </div>
-      )}
+        )}
+
+        {/* The whole picture is the target; the button sits over it. */}
+        {onClick && (
+          <button
+            type="button"
+            className="gallery-item__button"
+            onClick={() => onClick(item)}
+            aria-label={`View larger: ${item.alt || item.caption || 'image'}`}
+          />
+        )}
+      </div>
 
       {/* Caption */}
-      {showCaption && item.caption && (
-        <div className="absolute bottom-0 left-0 right-0 bg-black/70 text-white p-3 transform translate-y-full group-hover:translate-y-0 transition-transform duration-300">
-          <p className="text-sm font-medium">{item.caption}</p>
-        </div>
-      )}
-    </div>
+      {showCaption && item.caption && <figcaption className="gallery-item__caption">{item.caption}</figcaption>}
+    </figure>
   )
-} 
+}

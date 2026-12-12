@@ -1,0 +1,10 @@
+/*
+ * Storybook only. The app's fonts come from next/font in app/layout.tsx, which
+ * Storybook doesn't run, so the variables they set are given here: the same
+ * faces when they're installed locally, and the system's fonts when not.
+ */
+:root {
+  --font-geist: 'Geist', 'Geist Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-geist-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Code', Menlo, monospace;
+  --font-bricolage: 'Bricolage Grotesque', 'Geist', ui-sans-serif, system-ui, sans-serif;
+}

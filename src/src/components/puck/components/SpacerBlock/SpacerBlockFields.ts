@@ -1,18 +1,18 @@
 export const SpacerBlockFields = {
   height: {
     type: 'text' as const,
-    label: 'Height (CSS value)',
+    label: 'Height (CSS length, e.g. 40px)',
   },
   backgroundColor: {
     type: 'text' as const,
-    label: 'Background Color (hex or CSS color)',
+    label: 'Background color (any CSS color)',
   },
   borderTop: {
     type: 'text' as const,
-    label: 'Top Border (CSS value)',
+    label: 'Top line (CSS border, e.g. 1px solid var(--color-border))',
   },
   borderBottom: {
     type: 'text' as const,
-    label: 'Bottom Border (CSS value)',
+    label: 'Bottom line (CSS border)',
   },
 } 

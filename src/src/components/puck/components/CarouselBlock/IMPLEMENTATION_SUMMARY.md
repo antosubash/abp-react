@@ -30,8 +30,8 @@ Successfully implemented a comprehensive, production-ready CarouselBlock compone
 - **Navigation arrows** (previous/next)
 - **Dots indicator** for direct slide access
 - **Infinite loop** support
-- **Pause on hover** functionality
-- **Keyboard navigation** (arrow keys)
+- **Pause on hover** (always on in nuvui's carousel) and a **play/pause button**
+- **Keyboard navigation** through real buttons
 
 ### ✅ Content Management
 - **Multiple slide types**: Images, text, buttons, mixed content
@@ -41,7 +41,7 @@ Successfully implemented a comprehensive, production-ready CarouselBlock compone
 - **Text alignment** options (left, center, right)
 
 ### ✅ Responsive Design
-- **Mobile-first approach** with breakpoint detection
+- **Mobile-first approach** with CSS media queries (no resize listeners)
 - **Responsive settings** for each breakpoint:
   - Mobile (< 768px)
   - Tablet (768px - 1024px)
@@ -72,24 +72,21 @@ Successfully implemented a comprehensive, production-ready CarouselBlock compone
 ## Technical Implementation
 
 ### Dependencies Used
-- `embla-carousel-react` - Core carousel functionality
+- `@nuvui/react` - `Carousel`, `CarouselContent`, `CarouselItem`, `CarouselPrevious`, `CarouselNext`, `CarouselDots`, `CarouselPlayPause`, `Button`, `Empty`
 - `next/image` - Image optimization
-- `lucide-react` - Icons for navigation
-- `@/components/ui/carousel` - Base carousel components
-- `@/components/ui/button` - Button component
+- `lucide-react` - Icons
+- `carousel-block.css` - BEM styles on the theme's tokens
 
 ### Architecture Patterns
-- **Component composition** with reusable UI components
-- **Custom hooks** for responsive detection and auto-play
+- **Component composition** with nuvui's carousel parts
+- **CSS custom properties** for per-breakpoint heights and editor-chosen colors
 - **TypeScript interfaces** for type safety
 - **Default props** with sensible fallbacks
 - **Responsive breakpoint** management
 
 ### State Management
-- **Local state** for current slide, hover state, screen size
-- **Carousel API** integration for programmatic control
-- **Event handling** for user interactions
-- **Cleanup** of intervals and event listeners
+- **nuvui's `Carousel`** keeps the current slide, auto-play and pause state
+- **No component state** in the block itself
 
 ## Puck Integration
 

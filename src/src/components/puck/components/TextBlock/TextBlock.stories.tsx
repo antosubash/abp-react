@@ -70,7 +70,7 @@ export const Paragraph: Story = {
     alignment: 'left',
     fontSize: 'base',
     fontWeight: 'normal',
-    color: '#374151',
+    color: 'var(--color-foreground)',
     maxWidth: 'md',
     lineHeight: 'normal',
     padding: '16px',
@@ -104,6 +104,6 @@ export const Heading: Story = {
       type: 'quote',
       fontSize: 'lg',
       fontWeight: 'medium',
-      color: '#1f2937',
+      color: 'var(--color-primary)',
     },
   }

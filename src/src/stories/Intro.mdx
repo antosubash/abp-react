@@ -2,17 +2,17 @@
 
 This is the component library for the AbpReact project. Here you can explore, test, and develop UI components in isolation.
 
-This is the component library for the AbpReact project. Here you can explore, test, and develop UI components in isolation.
-
 ## What's Included
 
 ### 🎨 UI Components
-Basic building blocks like buttons, inputs, cards, and more. These are the foundation of your user interface.
+The interface is built on [nuvui](https://nuvui.nuvraxis.com/docs), an installed React component library (`@nuvui/react`, with `@nuvui/table` and `@nuvui/backgrounds`). Nothing is copied into the project: components are imported, styled by nuvui's stylesheets and themed with CSS custom properties.
 
-- **Buttons and form controls** - Interactive elements for user input
-- **Layout and navigation** - Structure and navigation components
-- **Data display components** - Tables, lists, and data visualization
-- **Feedback and notification** - Alerts, toasts, and status indicators
+- **Buttons and form controls** - `Button`, `Field`, `Input`, `Select`, `Switch` and friends
+- **Layout and navigation** - `Card`, `Sidebar`, `Tabs`, `Dialog`, `Sheet`
+- **Data display components** - `Table` from `@nuvui/table`, `Badge`, `Avatar`, `Stat`
+- **Feedback and notification** - `Alert`, `toast()`, `Empty`, `Skeleton`, `Spinner`
+
+The app's own styles are plain CSS files with BEM class names (`.puck-hero__title`), next to the component that uses them. Every color, space and radius is a theme token, such as `var(--color-primary)`, `calc(var(--spacing) * 4)` or `var(--radius-xl)`, so everything follows the violet "Aurora" brand and light and dark mode.
 
 ### 🧩 Puck Components
 Visual builder components for the CMS. These allow content editors to create rich layouts without code.
@@ -20,7 +20,7 @@ Visual builder components for the CMS. These allow content editors to create ric
 - **Content blocks and sections** - Reusable content components
 - **Layout and grid components** - Flexible layout system
 - **Media and interactive elements** - Images, videos, and interactive content
-- **Customizable styling options** - Theme-aware styling system
+- **Customizable styling options** - Theme-aware blocks: colors an editor types are applied as is, everything else follows the theme
 
 ### 🧪 Testing Features
 Comprehensive testing tools to ensure your components work perfectly across all scenarios.
@@ -49,10 +49,13 @@ Use the Controls panel to modify component props and see changes in real-time. T
 ### 3. Check Accessibility
 Use the Accessibility addon to ensure your components meet WCAG standards. The addon will highlight potential accessibility issues and provide recommendations.
 
-### 4. Test Responsiveness
+### 4. Switch the Theme
+Use the **Theme** menu in the toolbar to switch between light and dark. It sets `data-theme` on `<html>`, exactly as the app does, so every nuvui component and token follows.
+
+### 5. Test Responsiveness
 Use the Viewport addon to test how components look and behave on different screen sizes, from mobile to desktop.
 
-### 5. Run Tests
+### 6. Run Tests
 Use the Testing addon to run interactive tests on your components, ensuring they work correctly across different scenarios.
 
 ## Project Structure
@@ -60,7 +63,7 @@ Use the Testing addon to run interactive tests on your components, ensuring they
 ```
 src/
 ├── components/
-│   ├── ui/           # Basic UI components
+│   ├── shared/       # App-wide pieces built on nuvui (PageHeader, CustomTable, ...)
 │   ├── puck/         # Visual builder components
 │   ├── navbar/       # Navigation components
 │   └── ...
@@ -98,6 +101,7 @@ When adding new components:
 
 ## Resources
 
+- [nuvui Documentation](https://nuvui.nuvraxis.com/docs)
 - [Storybook Documentation](https://storybook.js.org/)
 - [Component-Driven Development](https://www.componentdriven.org/)
 - [Accessibility Guidelines](https://www.w3.org/WAI/WCAG21/quickref/)

@@ -1,8 +1,10 @@
 'use client'
 
+import { cn } from '@/lib/utils'
 import { Puck } from '@measured/puck'
 import { v4 as uuidv4 } from 'uuid'
 import { config } from './config'
+import './puck-editor.css'
 
 export interface PuckRendererProps {
   data: any
@@ -12,7 +14,7 @@ export interface PuckRendererProps {
 export const PuckRenderer = ({ data, className = '' }: PuckRendererProps) => {
   if (!data || !data.content) {
     return (
-      <div className={`text-center py-8 text-muted-foreground ${className}`}>
+      <div className={cn('puck-shell__empty', className)}>
         <p>No content available</p>
       </div>
     )
@@ -42,7 +44,7 @@ export const PuckRenderer = ({ data, className = '' }: PuckRendererProps) => {
   }
 
   return (
-    <div className={`w-full puck-editor ${className}`}>
+    <div className={cn('puck-editor', 'puck-shell', className)}>
       <Puck config={config} data={processedData} />
     </div>
   )

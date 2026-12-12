@@ -1,0 +1,33 @@
+.permission-dialog__title {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.permission-dialog__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  flex: none;
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 14%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-primary) 26%, transparent);
+}
+
+.permission-dialog__loading {
+  display: grid;
+  place-items: center;
+  min-block-size: 16rem;
+  color: var(--color-primary);
+}
+
+.permission-dialog__status {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  margin-inline-end: auto;
+  font-size: var(--text-sm);
+  color: var(--color-warning);
+}

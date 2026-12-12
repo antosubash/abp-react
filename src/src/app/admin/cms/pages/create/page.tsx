@@ -1,23 +1,46 @@
 'use client'
 
 import { useQueryClient } from '@tanstack/react-query'
-import { ArrowLeft, Save } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { ArrowLeft, FilePlus2, FileText, Lock, Save } from 'lucide-react'
+import Link from 'next/link'
 import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
-import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Switch } from '@/components/ui/switch'
-import { useToast } from '@/components/ui/use-toast'
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Badge,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  Empty,
+  EmptyActions,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Input,
+  InputGroup,
+  InputGroupAddon,
+  Spinner,
+  toast,
+} from '@nuvui/react'
 
 import { pageAdminCreate } from '@/client'
 import { PuckEditor } from '@/components/puck/PuckEditor'
+import { PageHeader } from '@/components/shared/PageHeader'
 import { useAppConfig } from '@/lib/hooks/useAppConfig'
 import { useGrantedPolicies } from '@/lib/hooks/useGrantedPolicies'
 import { Permissions } from '@/lib/utils'
+import '@/components/page/page-builder.css'
 
 const generateSlug = (title: string): string => {
   return title
@@ -39,12 +62,13 @@ const getDefaultContent = () => ({
   zones: {},
 })
 
+const joinErrors = (value?: string[] | string) =>
+  value ? (Array.isArray(value) ? value.join(', ') : value) : undefined
+
 export default function CreatePage() {
   const { can } = useGrantedPolicies()
-  const { data: appConfig, isLoading: isAppConfigLoading } = useAppConfig()
-  const { toast } = useToast()
+  const { isLoading: isAppConfigLoading } = useAppConfig()
   const queryClient = useQueryClient()
-  const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [formErrors, setFormErrors] = useState<Record<string, string[]>>({})
 
@@ -123,11 +147,7 @@ export default function CreatePage() {
         body: apiData,
       })
 
-      toast({
-        title: 'Success',
-        description: 'Page created successfully.',
-        variant: 'default',
-      })
+      toast('Page created', { description: 'Page created successfully.', intent: 'success' })
 
       // Invalidate and refetch pages list
       queryClient.invalidateQueries({ queryKey: ['pages'] })
@@ -140,16 +160,11 @@ export default function CreatePage() {
       if (error.response?.data?.error?.details) {
         setFormErrors(error.response.data.error.details)
       } else if (error.response?.data?.error?.message) {
-        toast({
-          title: 'Error',
-          description: error.response.data.error.message,
-          variant: 'destructive',
-        })
+        toast('Error', { description: error.response.data.error.message, intent: 'danger' })
       } else {
-        toast({
-          title: 'Error',
+        toast('Error', {
           description: error.message || 'Failed to create page.',
-          variant: 'destructive',
+          intent: 'danger',
         })
       }
     } finally {
@@ -160,157 +175,164 @@ export default function CreatePage() {
   // Show loading state while app config is loading
   if (isAppConfigLoading) {
     return (
-      <div className="container mx-auto p-4">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-            <h2 className="text-2xl font-semibold mb-2">Loading...</h2>
-            <p className="text-muted-foreground">Checking permissions...</p>
-          </div>
-        </div>
+      <div className="page-builder__state" role="status">
+        <Spinner size="lg" label="" />
+        <h2>Loading...</h2>
+        <p className="text-muted">Checking permissions...</p>
       </div>
     )
   }
 
   if (!can(Permissions.CMSKIT_PAGES_CREATE)) {
     return (
-      <div className="container mx-auto p-4">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center">
-            <h2 className="text-2xl font-semibold mb-2">Access Denied</h2>
-            <p className="text-muted-foreground">You do not have permission to create pages.</p>
-            <Button onClick={() => router.push('/admin/cms')} className="mt-4">
-              <ArrowLeft className="w-4 h-4 mr-2" />
+      <Empty className="page-builder__empty">
+        <EmptyMedia>
+          <Lock size={22} aria-hidden />
+        </EmptyMedia>
+        <EmptyTitle asChild>
+          <h1>Access Denied</h1>
+        </EmptyTitle>
+        <EmptyDescription>You do not have permission to create pages.</EmptyDescription>
+        <EmptyActions>
+          <Button asChild>
+            <Link href="/admin/cms">
+              <ArrowLeft size={16} aria-hidden />
               Back to CMS
-            </Button>
-          </div>
-        </div>
-      </div>
+            </Link>
+          </Button>
+        </EmptyActions>
+      </Empty>
     )
   }
 
   return (
-    <div className="min-h-screen w-full bg-background">
-      {/* Simple Header */}
-      <div className="border-b bg-background p-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Button variant="ghost" size="sm" onClick={() => router.push('/admin/cms/pages')}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
+    <div className="page-builder">
+      <PageHeader
+        icon={<FilePlus2 />}
+        eyebrow="Content"
+        title="Create New Page"
+        description="Visual page builder. Set the basics, then drag blocks onto the canvas."
+        actions={
+          <Button asChild intent="ghost">
+            <Link href="/admin/cms/pages">
+              <ArrowLeft size={16} aria-hidden />
               Back to Pages
-            </Button>
-            <div>
-              <h1 className="text-lg font-semibold">Create New Page</h1>
-              <p className="text-sm text-muted-foreground">Visual page builder</p>
-            </div>
-          </div>
+            </Link>
+          </Button>
+        }
+      />
 
-          <div className="flex items-center gap-3">
-            <Button size="sm" disabled={isSubmitting} onClick={handleSubmit(onSubmit)}>
-              <Save className="w-4 h-4 mr-2" />
-              {isSubmitting ? 'Creating...' : 'Create Page'}
-            </Button>
+      {/* Sticky toolbar */}
+      <div className="page-builder__toolbar glass">
+        <div className="page-builder__identity">
+          <span className="page-builder__doc-icon" aria-hidden="true">
+            <FileText size={18} />
+          </span>
+          <div className="page-builder__doc">
+            <p className="page-builder__doc-title truncate">{watchedTitle || 'Untitled page'}</p>
+            <p className="page-builder__doc-path truncate">/pages/{watchedSlug || 'page-slug'}</p>
           </div>
+          <Badge intent="neutral" className="page-builder__status">
+            Draft, not saved yet
+          </Badge>
+        </div>
+
+        <div className="page-builder__actions">
+          <Button disabled={isSubmitting} onClick={handleSubmit(onSubmit)}>
+            {isSubmitting ? <Spinner size="sm" label="" /> : <Save size={16} aria-hidden />}
+            {isSubmitting ? 'Creating...' : 'Create Page'}
+          </Button>
         </div>
       </div>
 
       {/* Form Fields */}
-      <div className="border-b bg-background p-4">
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="title">Title *</Label>
-              <Input
-                id="title"
-                required
-                {...register('title', {
-                  required: 'Title is required',
-                  minLength: { value: 1, message: 'Title must be at least 1 character' },
-                  maxLength: {
-                    value: 200,
-                    message: 'Title must be less than 200 characters',
-                  },
-                })}
-                placeholder="Enter page title"
-              />
-              {errors.title && (
-                <p className="text-sm text-red-500">{errors.title.message?.toString()}</p>
-              )}
-              {formErrors.title && (
-                <p className="text-sm text-red-500">
-                  {Array.isArray(formErrors.title) ? formErrors.title.join(', ') : formErrors.title}
-                </p>
-              )}
-            </div>
+      <Card>
+        <CardHeader>
+          <CardTitle asChild>
+            <h2>Page settings</h2>
+          </CardTitle>
+          <CardDescription>The title, the address and the layout the page uses.</CardDescription>
+        </CardHeader>
+        <CardContent className="stack">
+          <div className="form-grid form-grid--2">
+            <Field required>
+              <FieldLabel>Title</FieldLabel>
+              <FieldControl>
+                <Input
+                  {...register('title', {
+                    required: 'Title is required',
+                    minLength: { value: 1, message: 'Title must be at least 1 character' },
+                    maxLength: {
+                      value: 200,
+                      message: 'Title must be less than 200 characters',
+                    },
+                  })}
+                  placeholder="Enter page title"
+                />
+              </FieldControl>
+              <FieldError>
+                {[errors.title?.message?.toString(), joinErrors(formErrors.title)]
+                  .filter(Boolean)
+                  .join(' ')}
+              </FieldError>
+            </Field>
 
-            <div className="space-y-2">
-              <Label htmlFor="slug">Slug *</Label>
-              <Input
-                id="slug"
-                required
-                {...register('slug', {
-                  required: 'Slug is required',
-                  pattern: {
-                    value: /^[a-z0-9-]+$/,
-                    message: 'Slug can only contain lowercase letters, numbers, and hyphens',
-                  },
-                  minLength: { value: 1, message: 'Slug must be at least 1 character' },
-                  maxLength: {
-                    value: 100,
-                    message: 'Slug must be less than 100 characters',
-                  },
-                })}
-                placeholder="page-slug"
-              />
-              {errors.slug && (
-                <p className="text-sm text-red-500">{errors.slug.message?.toString()}</p>
-              )}
-              {formErrors.slug && (
-                <p className="text-sm text-red-500">
-                  {Array.isArray(formErrors.slug) ? formErrors.slug.join(', ') : formErrors.slug}
-                </p>
-              )}
-              <p className="text-sm text-muted-foreground">
-                Auto-generated from title. You can customize it.
-              </p>
-            </div>
-          </div>
+            <Field required className="page-builder__code">
+              <FieldLabel>Slug</FieldLabel>
+              <InputGroup>
+                <InputGroupAddon>/pages/</InputGroupAddon>
+                <FieldControl>
+                  <Input
+                    {...register('slug', {
+                      required: 'Slug is required',
+                      pattern: {
+                        value: /^[a-z0-9-]+$/,
+                        message: 'Slug can only contain lowercase letters, numbers, and hyphens',
+                      },
+                      minLength: { value: 1, message: 'Slug must be at least 1 character' },
+                      maxLength: {
+                        value: 100,
+                        message: 'Slug must be less than 100 characters',
+                      },
+                    })}
+                    placeholder="page-slug"
+                  />
+                </FieldControl>
+              </InputGroup>
+              <FieldDescription>Auto-generated from title. You can customize it.</FieldDescription>
+              <FieldError>
+                {[errors.slug?.message?.toString(), joinErrors(formErrors.slug)]
+                  .filter(Boolean)
+                  .join(' ')}
+              </FieldError>
+            </Field>
 
-          <div className="space-y-2">
-            <Label htmlFor="layoutName">Layout Name</Label>
-            <Input
-              id="layoutName"
-              {...register('layoutName')}
-              placeholder="Layout name (optional)"
-            />
-            {formErrors.layoutName && (
-              <p className="text-sm text-red-500">
-                {Array.isArray(formErrors.layoutName)
-                  ? formErrors.layoutName.join(', ')
-                  : formErrors.layoutName}
-              </p>
-            )}
-            <p className="text-sm text-muted-foreground">
-              Specify a custom layout template for this page
-            </p>
+            <Field className="form-grid__full">
+              <FieldLabel>Layout Name</FieldLabel>
+              <FieldControl>
+                <Input {...register('layoutName')} placeholder="Layout name (optional)" />
+              </FieldControl>
+              <FieldDescription>Specify a custom layout template for this page</FieldDescription>
+              <FieldError>{joinErrors(formErrors.layoutName)}</FieldError>
+            </Field>
           </div>
 
           {/* General error display */}
           {Object.keys(formErrors).length > 0 && (
-            <Alert variant="destructive">
+            <Alert intent="danger">
+              <AlertTitle>The page wasn&apos;t created</AlertTitle>
               <AlertDescription>Please fix the errors above before submitting.</AlertDescription>
             </Alert>
           )}
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {/* Main Content - Puck Editor */}
-      <div className="w-full">
+      <section className="page-builder__canvas" aria-label="Page editor">
         <Controller
           name="content"
           control={control}
           render={({ field }) => {
-
             // Ensure we pass proper Puck data structure to the editor
             let puckData = field.value
             if (typeof field.value === 'string') {
@@ -340,7 +362,7 @@ export default function CreatePage() {
             )
           }}
         />
-      </div>
+      </section>
     </div>
   )
 }

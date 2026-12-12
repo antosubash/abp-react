@@ -3,21 +3,41 @@ import { TenantCreateDto, tenantCreate } from '@/client'
 import { QueryNames } from '@/lib/hooks/QueryConstants'
 import { useGrantedPolicies } from '@/lib/hooks/useGrantedPolicies'
 import { Permissions } from '@/lib/utils'
+import {
+  Button,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  Input,
+  PasswordInput,
+  Spinner,
+  toast,
+} from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Button } from '../ui/button'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '../ui/dialog'
-import { Input } from '../ui/input'
-import { useToast } from '../ui/use-toast'
 
 export const AddTenant = () => {
   const { can } = useGrantedPolicies()
   const [open, setOpen] = useState(false)
+  const formId = useId()
 
-  const { toast } = useToast()
-  const { handleSubmit, register } = useForm()
+  const {
+    handleSubmit,
+    register,
+    formState: { isSubmitting },
+  } = useForm()
   const queryClient = useQueryClient()
 
   const onSubmit = async (data: unknown) => {
@@ -26,64 +46,77 @@ export const AddTenant = () => {
       await tenantCreate({
         body: newTenant,
       })
-      toast({
-        title: 'Success',
-        description: 'Tenant Created Successfully',
-        variant: 'default',
+      toast('Tenant created', {
+        description: `"${newTenant.name}" is ready. Its admin can sign in now.`,
+        intent: 'success',
       })
       queryClient.invalidateQueries({ queryKey: [QueryNames.GetTenants] })
       setOpen(false)
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
-          description: "Tenant creation wasn&apos;t successful.",
-          variant: 'destructive',
+        toast('Tenant not created', {
+          description: "Tenant creation wasn't successful. Please try again.",
+          intent: 'danger',
         })
       }
     }
   }
 
+  if (!can(Permissions.TENANTS_CREATE)) return null
+
   return (
-    <section className="p-3">
-      <Dialog open={open} onOpenChange={setOpen}>
-        <section className="flex items-center justify-between pb-5">
-          <h3 className="title m-1 grow truncate p-0 text-xl font-bold">Tenant Management</h3>
-          {can(Permissions.TENANTS_CREATE) && (
-            <Button onClick={() => setOpen(true)}>
-              <Plus width={18} height={18} />
-              <span className="hidden truncate sm:inline">Create New Tenant</span>
-            </Button>
-          )}
-        </section>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Create a New Tenant</DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <section className="flex w-full flex-col space-y-5">
-              <Input required {...register('name')} placeholder="Tenant Name" />
-              <Input
-                required
-                {...register('adminEmailAddress')}
-                placeholder="Admin Email Address"
-              />
-              <Input required {...register('adminPassword')} placeholder="Admin Password" />
-            </section>
-            <DialogFooter className="mt-5">
-              <Button
-                onClick={(e: { preventDefault: () => void }) => {
-                  e.preventDefault()
-                  setOpen(false)
-                }}
-              >
-                Cancel
-              </Button>
-              <Button type="submit">Save</Button>
-            </DialogFooter>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button>
+          <Plus size={16} aria-hidden />
+          New tenant
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Create a tenant</DialogTitle>
+          <DialogDescription>
+            A tenant is an isolated customer space with its own admin account.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <form id={formId} className="form-grid" onSubmit={handleSubmit(onSubmit)}>
+            <Field required>
+              <FieldLabel>Tenant name</FieldLabel>
+              <FieldControl>
+                <Input {...register('name')} placeholder="Acme Corporation" autoComplete="off" />
+              </FieldControl>
+            </Field>
+            <Field required>
+              <FieldLabel>Admin email address</FieldLabel>
+              <FieldControl>
+                <Input
+                  type="email"
+                  {...register('adminEmailAddress')}
+                  placeholder="admin@acme.com"
+                  autoComplete="off"
+                />
+              </FieldControl>
+            </Field>
+            <Field required>
+              <FieldLabel>Admin password</FieldLabel>
+              <FieldControl>
+                <PasswordInput {...register('adminPassword')} autoComplete="new-password" />
+              </FieldControl>
+              <FieldDescription>The tenant admin signs in with this password.</FieldDescription>
+            </Field>
           </form>
-        </DialogContent>
-      </Dialog>
-    </section>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button intent="secondary">Cancel</Button>
+          </DialogClose>
+          <Button type="submit" form={formId} disabled={isSubmitting}>
+            {isSubmitting && <Spinner size="sm" label="Creating tenant" />}
+            {isSubmitting ? 'Creating…' : 'Create tenant'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }

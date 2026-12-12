@@ -1,25 +1,33 @@
 import TopNavBar from '@/components/navbar/top-nav-bar'
+import { Brand } from '@/components/shared/Brand'
 import { VersionDisplay } from '@/components/version-display'
-import Link from 'next/link'
+import './public-layout.css'
 
 export function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex flex-col min-h-dvh">
+    <div className="public-layout">
       <TopNavBar />
-      <main className="flex-1">
-        {children}
-      </main>
-      <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
-        <p className="text-xs text-muted-foreground">&copy; 2024 AbpReact. All rights reserved.</p>
-        <nav className="sm:ml-auto flex gap-4 sm:gap-6">
-          <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
-            Terms of Service
-          </Link>
-          <Link href="#" className="text-xs hover:underline underline-offset-4" prefetch={false}>
-            Privacy
-          </Link>
-          <VersionDisplay />
-        </nav>
+      <main className="public-layout__main">{children}</main>
+      <footer className="site-footer">
+        <div className="site-footer__inner">
+          <div className="site-footer__brand">
+            <Brand />
+            <p className="text-sm text-muted">
+              The React front end for ABP Framework. Open source, MIT licensed.
+            </p>
+          </div>
+          <nav className="site-footer__nav" aria-label="Footer">
+            <a href="https://antosubash.github.io/abp-react/">Documentation</a>
+            <a href="https://abp-react-storybook.antosubash.com">Components</a>
+            <a href="https://github.com/antosubash/abp-react">GitHub</a>
+            <a href="#">Terms</a>
+            <a href="#">Privacy</a>
+          </nav>
+          <p className="site-footer__legal">
+            &copy; {new Date().getFullYear()} AbpReact <span aria-hidden="true">·</span>{' '}
+            <VersionDisplay />
+          </p>
+        </div>
       </footer>
     </div>
   )

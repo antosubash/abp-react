@@ -1,0 +1,64 @@
+.role-list {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  min-inline-size: 0;
+}
+
+.role-list__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+}
+
+.role-list__search {
+  flex: 1 1 18rem;
+  max-inline-size: 28rem;
+}
+
+.role-list__count {
+  font-size: var(--text-sm);
+  color: var(--color-muted-foreground);
+}
+
+.role-list__count strong {
+  color: var(--color-foreground);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+.role-list__identity {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-inline-size: 10rem;
+}
+
+.role-list__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  flex: none;
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-primary) 22%, transparent);
+}
+
+.role-list__icon--admin {
+  color: var(--color-primary-foreground);
+  background: var(--app-gradient);
+  border-color: transparent;
+  box-shadow: 0 6px 18px -8px var(--app-glow);
+}
+
+.role-list__name {
+  font-weight: var(--font-weight-semibold);
+}
+
+.role-list__actions {
+  display: flex;
+  justify-content: flex-end;
+}

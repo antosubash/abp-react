@@ -1,24 +1,41 @@
+'use client'
 import { IdentityRoleDto, IdentityUserUpdateDto, userUpdate } from '@/client'
-import { useToast } from '@/components/ui/use-toast'
-import { MouseEvent, useCallback, useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
-import { v4 } from 'uuid'
-
-import Loader from '@/components/ui/Loader'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { useAssignableRoles } from '@/lib/hooks/useAssignableRoles'
+import { useUserRoles } from '@/lib/hooks/useUserRoles'
 import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+  Avatar,
+  AvatarFallback,
+  Badge,
+  Button,
+  CheckboxCard,
+  ChoiceCardDescription,
+  ChoiceCardTitle,
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { useAssignableRoles } from '@/lib/hooks/useAssignableRoles'
-import { useUserRoles } from '@/lib/hooks/useUserRoles'
-import classNames from 'clsx'
+  Field,
+  FieldControl,
+  FieldLabel,
+  Input,
+  Skeleton,
+  Spinner,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+  toast,
+} from '@nuvui/react'
+import { Shield, UserRound } from 'lucide-react'
+import { MouseEvent, useCallback, useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import './user-dialogs.css'
+import { initialsOf } from './user-utils'
 
 const TABS_NAME = {
   USERS_EDIT: 'user_edit',
@@ -37,8 +54,12 @@ type UserEditProps = {
 }
 export const UserEdit = ({ userDto, userId, onDismiss }: UserEditProps) => {
   const [open, setOpen] = useState(false)
-  const { toast } = useToast()
-  const { handleSubmit, register } = useForm()
+  const [savingRoles, setSavingRoles] = useState(false)
+  const {
+    handleSubmit,
+    register,
+    formState: { isSubmitting },
+  } = useForm()
   const [roles, setRoles] = useState<RoleType[]>([])
   const userRole = useUserRoles({ userId })
   const assignableRoles = useAssignableRoles()
@@ -50,18 +71,16 @@ export const UserEdit = ({ userDto, userId, onDismiss }: UserEditProps) => {
         path: { id: userId },
         body: { ...userDto, ...user },
       })
-      toast({
-        title: 'Success',
+      toast('User updated', {
         description: 'User Updated Successfully',
-        variant: 'default',
+        intent: 'success',
       })
       onCloseEvent()
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
-          description: "User update wasn&apos;t successfull.",
-          variant: 'destructive',
+        toast("Couldn't update the user", {
+          description: "User update wasn't successful.",
+          intent: 'danger',
         })
       }
     }
@@ -107,102 +126,156 @@ export const UserEdit = ({ userDto, userId, onDismiss }: UserEditProps) => {
       ...userDto,
       roleNames: roles?.map((r) => r.name) ?? [],
     }
-    await onSubmit(updateUserDto)
+    setSavingRoles(true)
+    try {
+      await onSubmit(updateUserDto)
+    } finally {
+      setSavingRoles(false)
+    }
   }
+
+  const displayName = [userDto.name, userDto.surname].filter(Boolean).join(' ') || userDto.userName
+
   return (
     <Dialog open={open} onOpenChange={onCloseEvent}>
-      <DialogContent>
+      <DialogContent size="lg">
         <DialogHeader>
-          <DialogTitle>Upate a User: {userDto.userName}</DialogTitle>
+          <DialogTitle className="user-dialog__title">
+            <Avatar size="sm">
+              <AvatarFallback aria-hidden="true">{initialsOf(userDto)}</AvatarFallback>
+            </Avatar>
+            <span className="truncate">Edit {displayName}</span>
+          </DialogTitle>
+          <DialogDescription>
+            Update the profile of @{userDto.userName} and the roles they hold.
+          </DialogDescription>
         </DialogHeader>
-        <Tabs defaultValue={TABS_NAME.USERS_EDIT}>
-          <TabsList className="w-full">
-            <TabsTrigger value={TABS_NAME.USERS_EDIT} className="w-full">
-              User Information
+        <Tabs defaultValue={TABS_NAME.USERS_EDIT} className="user-dialog__tabs">
+          <TabsList aria-label="Edit user">
+            <TabsTrigger value={TABS_NAME.USERS_EDIT}>
+              <UserRound size={16} aria-hidden />
+              Profile
             </TabsTrigger>
-            <TabsTrigger value={TABS_NAME.USERS_ROLE_ASSIGN} className="w-full">
+            <TabsTrigger value={TABS_NAME.USERS_ROLE_ASSIGN}>
+              <Shield size={16} aria-hidden />
               Roles
+              <Badge intent="primary" variant="outline">
+                {roles.length}
+              </Badge>
             </TabsTrigger>
           </TabsList>
           <TabsContent value={TABS_NAME.USERS_EDIT}>
-            <form onSubmit={handleSubmit(onSubmit)}>
-              <section className="flex flex-col space-y-5">
-                <Input
-                  required
-                  placeholder="Name"
-                  defaultValue={userDto.name ?? ''}
-                  {...register('name')}
-                />
+            <form onSubmit={handleSubmit(onSubmit)} className="user-dialog__panel">
+              <div className="form-grid form-grid--2">
+                <Field required>
+                  <FieldLabel>First name</FieldLabel>
+                  <FieldControl>
+                    <Input
+                      autoComplete="off"
+                      defaultValue={userDto.name ?? ''}
+                      {...register('name')}
+                    />
+                  </FieldControl>
+                </Field>
+                <Field required>
+                  <FieldLabel>Surname</FieldLabel>
+                  <FieldControl>
+                    <Input
+                      autoComplete="off"
+                      defaultValue={userDto.surname ?? ''}
+                      {...register('surname')}
+                    />
+                  </FieldControl>
+                </Field>
+                <Field required>
+                  <FieldLabel>Email address</FieldLabel>
+                  <FieldControl>
+                    <Input
+                      autoComplete="off"
+                      defaultValue={userDto.email ?? ''}
+                      {...register('email')}
+                    />
+                  </FieldControl>
+                </Field>
+                <Field required>
+                  <FieldLabel>Phone number</FieldLabel>
+                  <FieldControl>
+                    <Input
+                      type="tel"
+                      autoComplete="off"
+                      defaultValue={userDto.phoneNumber ?? ''}
+                      {...register('phoneNumber')}
+                    />
+                  </FieldControl>
+                </Field>
+              </div>
 
-                <Input
-                  required
-                  placeholder="Surname"
-                  defaultValue={userDto.surname ?? ''}
-                  {...register('surname')}
-                />
-                <Input
-                  required
-                  placeholder="Email"
-                  defaultValue={userDto.email ?? ''}
-                  {...register('email')}
-                />
-                <Input
-                  required
-                  placeholder="Phone Number"
-                  defaultValue={userDto.phoneNumber ?? ''}
-                  {...register('phoneNumber')}
-                />
-              </section>
-
-              <DialogFooter className="mt-5">
-                <Button
-                  onClick={(e: { preventDefault: () => void }) => {
-                    e.preventDefault()
-                    onCloseEvent()
-                  }}
-                >
+              <DialogFooter className="user-dialog__footer">
+                <Button intent="secondary" onClick={onCloseEvent}>
                   Cancel
                 </Button>
-                <Button type="submit">Save</Button>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting && <Spinner size="sm" label="Saving" />}
+                  {isSubmitting ? 'Saving…' : 'Save profile'}
+                </Button>
               </DialogFooter>
             </form>
           </TabsContent>
-          <TabsContent value={TABS_NAME.USERS_ROLE_ASSIGN}>
-            {assignableRoles?.isLoading && <Loader />}
-            {assignableRoles?.isError && (
-              <div className="bg-error p-10 text-3xl">
-                There was an error while featching roles information for the {userDto.userName}
+          <TabsContent value={TABS_NAME.USERS_ROLE_ASSIGN} className="user-dialog__panel">
+            {assignableRoles?.isLoading && (
+              <div className="user-dialog__options" aria-busy="true" aria-label="Loading roles">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <Skeleton key={i} className="user-dialog__role-skeleton" />
+                ))}
               </div>
             )}
-            {!assignableRoles.isLoading && !assignableRoles.isError && (
-              <>
-                {assignableRoles?.data?.items?.map((r) => (
-                  <div key={v4()} className={classNames('flex items-center space-x-2 pb-5')}>
-                    <Checkbox
-                      id={r.id}
-                      name={r.name!}
-                      checked={!!roles?.find((l) => l.id === r.id)}
-                      onCheckedChange={() => {
-                        onRoleAssignEvent(r)
-                      }}
-                    />
-                    <label htmlFor={r.id} className="text-sm font-medium leading-none">
-                      {r.name}
-                    </label>
-                  </div>
-                ))}
-              </>
+            {assignableRoles?.isError && (
+              <Alert intent="danger">
+                <AlertTitle>Couldn&apos;t load the roles</AlertTitle>
+                <AlertDescription>
+                  There was an error while fetching roles information for {userDto.userName}.
+                </AlertDescription>
+              </Alert>
             )}
-            <DialogFooter className="mt-5">
-              <Button
-                onClick={(e: { preventDefault: () => void }) => {
-                  e.preventDefault()
-                  onCloseEvent()
-                }}
-              >
+            {!assignableRoles.isLoading && !assignableRoles.isError && (
+              <fieldset className="user-dialog__options">
+                <legend className="user-dialog__legend">Roles held by {userDto.userName}</legend>
+                {assignableRoles?.data?.items?.map((r) => (
+                  <CheckboxCard
+                    key={r.id}
+                    name={r.name!}
+                    checked={!!roles?.find((l) => l.id === r.id)}
+                    onCheckedChange={() => {
+                      onRoleAssignEvent(r)
+                    }}
+                    indicator="end"
+                    className="user-dialog__role-card"
+                  >
+                    <span className="user-dialog__role-head">
+                      <span className="user-dialog__role-icon" aria-hidden="true">
+                        <Shield size={16} />
+                      </span>
+                      <ChoiceCardTitle>{r.name}</ChoiceCardTitle>
+                    </span>
+                    {(r.isDefault || r.isPublic) && (
+                      <ChoiceCardDescription>
+                        {[r.isDefault && 'Default role', r.isPublic && 'Public']
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </ChoiceCardDescription>
+                    )}
+                  </CheckboxCard>
+                ))}
+              </fieldset>
+            )}
+            <DialogFooter className="user-dialog__footer">
+              <Button intent="secondary" onClick={onCloseEvent}>
                 Cancel
               </Button>
-              <Button onClick={onRoleAssignedSaveEvent}>Save</Button>
+              <Button onClick={onRoleAssignedSaveEvent} disabled={savingRoles}>
+                {savingRoles && <Spinner size="sm" label="Saving" />}
+                {savingRoles ? 'Saving…' : 'Save roles'}
+              </Button>
             </DialogFooter>
           </TabsContent>
         </Tabs>

@@ -191,18 +191,19 @@ Full-screen image viewer with navigation and keyboard controls.
 
 ## Styling
 
-The component uses Tailwind CSS classes and supports:
-- Responsive design with mobile-first approach
-- Custom CSS variables for theming
-- Smooth transitions and animations
-- Loading states and error handling
+The component is built on nuvui (`Carousel` for the carousel and slideshow layouts, `Dialog` for the lightbox, `AspectRatio`, `Skeleton`, `Spinner`, `Empty`) with its own BEM stylesheet, `gallery-block.css`, on the theme's tokens. It supports:
+- Responsive design with a mobile-first approach (columns per breakpoint come in as CSS variables)
+- Light and dark mode: colors come from the theme; a border radius left at `8px` uses the theme's radius
+- Transitions that only run when the visitor hasn't asked for reduced motion
+- Loading skeletons and an empty state
 
 ## Accessibility
 
-- Proper ARIA labels and roles
-- Keyboard navigation support
-- Screen reader compatibility
-- Focus management for lightbox
+- Each picture that opens the lightbox is a real button named "View larger: <alt text>"
+- Captions are `figcaption`s, always visible
+- The lightbox is a nuvui `Dialog`: titled with the caption, focus kept inside, Escape closes it, focus returns to the picture
+- Arrow keys move between pictures in the lightbox; the current thumbnail is marked with `aria-current` and a ring
+- The carousel and slideshow layouts follow the ARIA carousel pattern
 - Alt text for all images
 
 ## Performance
@@ -222,7 +223,7 @@ The component uses Tailwind CSS classes and supports:
 ## Customization
 
 ### Custom Hover Effects
-You can extend the hover effects by modifying the `getHoverEffectClass` function in `GalleryItem.tsx`.
+Hover effects are modifier classes (`.gallery-item--zoom`, `.gallery-item--overlay`) in `gallery-block.css`.
 
 ### Custom Layouts
 Add new layouts by extending the `renderLayout` function in `GalleryBlock.tsx`.

@@ -1,0 +1,71 @@
+.page-list {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+.page-list__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--spacing) * 3);
+}
+
+.page-list__search {
+  inline-size: 100%;
+}
+
+@media (min-width: 48rem) {
+  .page-list__search {
+    inline-size: min(26rem, 100%);
+  }
+}
+
+.page-list__page {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-inline-size: 0;
+}
+
+.page-list__page-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  flex: none;
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--color-primary) 22%, transparent);
+}
+
+.page-list__page-text {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.page-list__title {
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-foreground);
+  overflow-wrap: anywhere;
+}
+
+.page-list__slug {
+  color: var(--color-muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.page-list__date {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted-foreground);
+}
+
+.page-list__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--spacing) * 2);
+}

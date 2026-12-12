@@ -1,0 +1,233 @@
+/*
+ * CarouselBlock: full-bleed slides with a title, a line and a call to action.
+ *
+ * The controls sit on the slides, which are pictures under a dark scrim or a
+ * deep brand gradient, so they're light on dark glass in either theme.
+ * An editor's own colors arrive as inline variables on .carousel-block and
+ * win over the defaults declared here on the same element.
+ */
+
+.carousel-block {
+  inline-size: 100%;
+  margin-inline: auto;
+
+  --nuv-carousel-gap: 0px;
+  --nuv-carousel-button-bg: color-mix(in oklab, var(--color-black) 38%, transparent);
+  --nuv-carousel-button-hover-bg: color-mix(in oklab, var(--color-black) 58%, transparent);
+  --nuv-carousel-button-fg: var(--color-white);
+  --nuv-carousel-button-border: color-mix(in oklab, var(--color-white) 28%, transparent);
+  --nuv-carousel-dot-border: color-mix(in oklab, var(--color-white) 75%, transparent);
+  --nuv-carousel-dot-bg: color-mix(in oklab, var(--color-white) 25%, transparent);
+  --nuv-carousel-dot-current: var(--color-white);
+  --nuv-carousel-fg: var(--color-white);
+}
+
+/* The window the slides are seen through. */
+.carousel-block__carousel {
+  overflow: hidden;
+  border-radius: var(--carousel-block-radius, var(--radius-2xl));
+  border: 1px solid var(--app-hairline);
+}
+
+.carousel-block--shadow .carousel-block__carousel {
+  box-shadow: var(--app-shadow-card), 0 30px 60px -30px var(--app-glow);
+}
+
+/* ---------------------------------------------------------------- */
+/* A slide                                                          */
+/* ---------------------------------------------------------------- */
+
+.carousel-block__slide {
+  position: relative;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  block-size: var(--carousel-block-height-mobile, 400px);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--color-white);
+  background-color: var(--color-black);
+}
+
+@media (min-width: 48rem) {
+  .carousel-block__slide {
+    block-size: var(--carousel-block-height-tablet, 400px);
+  }
+}
+
+@media (min-width: 64rem) {
+  .carousel-block__slide {
+    block-size: var(--carousel-block-height-desktop, 400px);
+  }
+}
+
+/* No picture and no color of its own: a deep brand gradient. */
+.carousel-block__slide--brand {
+  background:
+    radial-gradient(70% 90% at 15% 10%, color-mix(in oklab, var(--app-accent-2) 45%, transparent), transparent 70%),
+    radial-gradient(60% 80% at 90% 90%, color-mix(in oklab, var(--app-accent) 35%, transparent), transparent 70%),
+    linear-gradient(135deg, color-mix(in oklab, var(--color-primary) 70%, var(--color-black)), color-mix(in oklab, var(--color-primary) 35%, var(--color-black)));
+}
+
+.carousel-block__image {
+  object-fit: cover;
+}
+
+/* Darkens the picture by the slide's overlay opacity, more at the bottom. */
+.carousel-block__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, color-mix(in oklab, var(--color-black) 35%, transparent), transparent 55%),
+    color-mix(in oklab, var(--color-black) calc(var(--carousel-block-overlay, 0.3) * 100%), transparent);
+}
+
+.carousel-block__content {
+  position: relative;
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+  justify-items: center;
+  inline-size: 100%;
+  max-inline-size: 50rem;
+  padding: calc(var(--spacing) * 10) calc(var(--spacing) * 6) calc(var(--spacing) * 16);
+  text-align: center;
+}
+
+@media (min-width: 48rem) {
+  .carousel-block__content {
+    padding-inline: calc(var(--spacing) * 20);
+  }
+}
+
+.carousel-block__slide--left .carousel-block__content {
+  justify-self: start;
+  justify-items: start;
+  text-align: start;
+}
+
+.carousel-block__slide--right .carousel-block__content {
+  justify-self: end;
+  justify-items: end;
+  text-align: end;
+}
+
+.carousel-block__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.875rem, 1.2rem + 2.8vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: inherit;
+  text-shadow: 0 2px 24px color-mix(in oklab, var(--color-black) 35%, transparent);
+}
+
+.carousel-block__description {
+  max-inline-size: 38rem;
+  font-size: clamp(1rem, 0.95rem + 0.4vw, 1.25rem);
+  line-height: var(--leading-relaxed);
+  color: inherit;
+  opacity: 0.88;
+}
+
+.carousel-block__cta {
+  margin-block-start: calc(var(--spacing) * 2);
+  --nuv-button-bg: var(--color-white);
+  --nuv-button-bg-hover: color-mix(in oklab, var(--color-white) 88%, var(--color-black));
+  --nuv-button-fg: var(--color-black);
+  --nuv-button-radius: var(--radius-full);
+  --nuv-button-padding-inline: calc(var(--spacing) * 7);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  box-shadow: 0 12px 32px -12px color-mix(in oklab, var(--color-black) 60%, transparent);
+}
+
+/* ---------------------------------------------------------------- */
+/* Controls, on the slides                                          */
+/* ---------------------------------------------------------------- */
+
+.carousel-block__arrows {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 50%;
+  display: flex;
+  justify-content: space-between;
+  padding-inline: calc(var(--spacing) * 4);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.carousel-block__arrow,
+.carousel-block__play {
+  pointer-events: auto;
+  backdrop-filter: blur(10px) saturate(140%);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+}
+
+.carousel-block__bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--spacing) * 4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--spacing) * 2);
+  pointer-events: none;
+}
+
+.carousel-block__dots {
+  pointer-events: auto;
+  padding-inline: calc(var(--spacing) * 2);
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--color-black) 30%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* Controls hidden per breakpoint, from the block's responsive settings. */
+@media (max-width: 47.999rem) {
+  .carousel-block--no-arrows-mobile .carousel-block__arrows,
+  .carousel-block--no-dots-mobile .carousel-block__dots {
+    display: none;
+  }
+}
+
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .carousel-block--no-arrows-tablet .carousel-block__arrows,
+  .carousel-block--no-dots-tablet .carousel-block__dots {
+    display: none;
+  }
+}
+
+@media (min-width: 64rem) {
+  .carousel-block--no-arrows-desktop .carousel-block__arrows,
+  .carousel-block--no-dots-desktop .carousel-block__dots {
+    display: none;
+  }
+}
+
+/* The empty state, for an editor who hasn't added slides yet. */
+.carousel-block__empty {
+  --nuv-empty-fg: var(--color-foreground);
+  min-block-size: 16rem;
+  border-radius: var(--carousel-block-radius, var(--radius-2xl));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carousel-block__image {
+    transition: transform 1.2s var(--ease-out);
+  }
+
+  .carousel-block__cta-arrow {
+    transition: transform var(--nuv-duration-slow) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .carousel-block__slide:hover .carousel-block__image {
+      transform: scale(1.03);
+    }
+
+    .carousel-block__cta:hover .carousel-block__cta-arrow {
+      transform: translateX(3px);
+    }
+  }
+}

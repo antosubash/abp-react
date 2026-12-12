@@ -1,11 +1,11 @@
 export const TextBlockFields = {
   text: {
     type: 'textarea' as const,
-    label: 'Text Content',
+    label: 'Text',
   },
   type: {
     type: 'select' as const,
-    label: 'Text Type',
+    label: 'Kind of text',
     options: [
       { label: 'Paragraph', value: 'paragraph' },
       { label: 'Heading', value: 'heading' },
@@ -25,7 +25,7 @@ export const TextBlockFields = {
   },
   fontSize: {
     type: 'select' as const,
-    label: 'Font Size',
+    label: 'Text size',
     options: [
       { label: 'Small', value: 'sm' },
       { label: 'Base', value: 'base' },
@@ -37,7 +37,7 @@ export const TextBlockFields = {
   },
   fontWeight: {
     type: 'select' as const,
-    label: 'Font Weight',
+    label: 'Text weight',
     options: [
       { label: 'Normal', value: 'normal' },
       { label: 'Medium', value: 'medium' },
@@ -47,11 +47,11 @@ export const TextBlockFields = {
   },
   color: {
     type: 'text' as const,
-    label: 'Text Color (hex or CSS color)',
+    label: 'Text color (any CSS color; default follows the theme)',
   },
   maxWidth: {
     type: 'select' as const,
-    label: 'Max Width',
+    label: 'Max width',
     options: [
       { label: 'Small', value: 'sm' },
       { label: 'Medium', value: 'md' },
@@ -62,7 +62,7 @@ export const TextBlockFields = {
   },
   lineHeight: {
     type: 'select' as const,
-    label: 'Line Height',
+    label: 'Line height',
     options: [
       { label: 'Tight', value: 'tight' },
       { label: 'Normal', value: 'normal' },

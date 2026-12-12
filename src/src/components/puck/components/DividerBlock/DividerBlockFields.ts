@@ -11,7 +11,7 @@ export const DividerBlockFields = {
   },
   color: {
     type: 'text' as const,
-    label: 'Color (hex or CSS color)',
+    label: 'Color (any CSS color; #e5e7eb follows the theme)',
   },
   width: {
     type: 'text' as const,
@@ -19,7 +19,7 @@ export const DividerBlockFields = {
   },
   height: {
     type: 'text' as const,
-    label: 'Height (CSS value)',
+    label: 'Thickness (CSS value)',
   },
   margin: {
     type: 'text' as const,

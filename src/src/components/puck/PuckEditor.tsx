@@ -1,20 +1,33 @@
 'use client'
 
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Alert } from '@/components/ui/alert'
-
-import { Puck, usePuck, createUsePuck, ActionBar } from '@measured/puck'
-import { 
-  Lock, 
-  Unlock, 
-  Eye, 
+import { cn } from '@/lib/utils'
+import { ActionBar, Puck, createUsePuck, usePuck } from '@measured/puck'
+import {
+  Badge,
+  Button,
+  Empty,
+  EmptyActions,
+  EmptyDescription,
+  EmptyMedia,
+  EmptyTitle,
+  Spinner,
+} from '@nuvui/react'
+import {
+  AlertTriangle,
   Edit3,
+  Eye,
+  LayoutTemplate,
+  Lock,
+  PanelLeft,
+  PanelRight,
+  Redo2,
   RefreshCw,
-  AlertTriangle
+  Undo2,
+  Unlock,
 } from 'lucide-react'
-import React, { useCallback, useState, useEffect, useMemo } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { config } from './config'
+import './puck-editor.css'
 import { ensureValidPuckData } from './utils'
 
 export interface PuckEditorProps {
@@ -91,6 +104,98 @@ const ActionBarOverride = ({
     </ActionBar>
   );
 };
+
+/**
+ * The editor's top bar, drawn in place of Puck's own (which carries a publish
+ * button this app doesn't use): what's on the page, undo and redo, the two
+ * panels and the preview switch.
+ */
+const EditorHeader = ({ lockedCount }: { lockedCount: number }) => {
+  const blockCount = usePuckHook((s) => s.appState.data.content?.length ?? 0)
+  const ui = usePuckHook((s) => s.appState.ui)
+  const dispatch = usePuckHook((s) => s.dispatch)
+  const history = usePuckHook((s) => s.history)
+  const isPreview = ui.previewMode === 'interactive'
+
+  const toggle = (key: 'leftSideBarVisible' | 'rightSideBarVisible') =>
+    dispatch({ type: 'setUi', ui: { [key]: !ui[key] } })
+
+  return (
+    <header className="puck-shell__header">
+      <div className="puck-shell__title">
+        <span className="puck-shell__logo" aria-hidden="true">
+          <LayoutTemplate size={18} />
+        </span>
+        <span className="puck-shell__heading">
+          <span className="puck-shell__name">Page builder</span>
+          <span className="puck-shell__hint">Changes are kept until you save the page.</span>
+        </span>
+        <span className="cluster cluster--xs">
+          <Badge intent="neutral">
+            {blockCount} {blockCount === 1 ? 'block' : 'blocks'}
+          </Badge>
+          {lockedCount > 0 && (
+            <Badge intent="warning" variant="outline">
+              <Lock size={12} aria-hidden />
+              {lockedCount} locked
+            </Badge>
+          )}
+        </span>
+      </div>
+
+      <div className="puck-shell__tools" role="group" aria-label="Editor tools">
+        <Button
+          intent="ghost"
+          size="sm"
+          aria-label="Undo"
+          disabled={!history.hasPast}
+          onClick={() => history.back()}
+        >
+          <Undo2 size={16} aria-hidden />
+        </Button>
+        <Button
+          intent="ghost"
+          size="sm"
+          aria-label="Redo"
+          disabled={!history.hasFuture}
+          onClick={() => history.forward()}
+        >
+          <Redo2 size={16} aria-hidden />
+        </Button>
+        <span className="puck-shell__divider" aria-hidden="true" />
+        <Button
+          intent="ghost"
+          size="sm"
+          aria-label="Components panel"
+          aria-pressed={ui.leftSideBarVisible}
+          onClick={() => toggle('leftSideBarVisible')}
+        >
+          <PanelLeft size={16} aria-hidden />
+        </Button>
+        <Button
+          intent="ghost"
+          size="sm"
+          aria-label="Fields panel"
+          aria-pressed={ui.rightSideBarVisible}
+          onClick={() => toggle('rightSideBarVisible')}
+        >
+          <PanelRight size={16} aria-hidden />
+        </Button>
+        <Button
+          intent={isPreview ? 'primary' : 'secondary'}
+          size="sm"
+          aria-pressed={isPreview}
+          onClick={() =>
+            dispatch({ type: 'setUi', ui: { previewMode: isPreview ? 'edit' : 'interactive' } })
+          }
+        >
+          {isPreview ? <Edit3 size={14} aria-hidden /> : <Eye size={14} aria-hidden />}
+          {isPreview ? 'Back to editing' : 'Preview'}
+        </Button>
+      </div>
+    </header>
+  )
+}
 
 export const PuckEditor = ({
   data,
@@ -219,59 +324,50 @@ export const PuckEditor = ({
 
   if (hasError) {
     return (
-      <div className="flex items-center justify-center min-h-[400px] p-8 bg-slate-50">
-        <Card className="max-w-md shadow-lg">
-          <CardHeader className="text-center">
-            <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
-              <AlertTriangle size="24" className="text-red-600" />
-            </div>
-            <CardTitle className="text-red-600">Editor Error</CardTitle>
-          </CardHeader>
-          <CardContent className="text-center">
-            <Alert variant="destructive" className="mb-4 text-left">
-              {errorMessage ||
-                'The page editor encountered an error. Please try refreshing the page.'}
-            </Alert>
-            <Button onClick={resetError} className="flex items-center gap-2 mx-auto">
-              <RefreshCw size="16" />
-              Retry Editor
+      <div className={cn('puck-editor', 'puck-shell', 'puck-shell--state', className)}>
+        <Empty className="puck-shell__state">
+          <EmptyMedia className="puck-shell__state-icon puck-shell__state-icon--danger">
+            <AlertTriangle size={22} aria-hidden />
+          </EmptyMedia>
+          <EmptyTitle>The editor hit a snag</EmptyTitle>
+          <EmptyDescription>
+            {errorMessage ||
+              'The page editor encountered an error. Please try refreshing the page.'}
+          </EmptyDescription>
+          <EmptyActions>
+            <Button onClick={resetError}>
+              <RefreshCw size={16} aria-hidden />
+              Retry editor
             </Button>
-          </CardContent>
-        </Card>
+          </EmptyActions>
+        </Empty>
       </div>
     )
   }
 
-  if (!isInitialized || !processedData) {
+  if (!isInitialized || !processedData || !Array.isArray(processedData.content)) {
+    const starting = !isInitialized || !processedData
     return (
-      <div className="flex items-center justify-center min-h-[400px] bg-slate-50">
-        <div className="text-center">
-          <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <RefreshCw size="24" className="text-blue-600 animate-spin" />
-          </div>
-          <h3 className="text-lg font-semibold text-slate-800 mb-2">Loading Editor</h3>
-          <p className="text-slate-500">Preparing your content editor...</p>
+      <div className={cn('puck-editor', 'puck-shell', 'puck-shell--state', className)}>
+        <div className="puck-shell__state puck-shell__loading" role="status">
+          <span className="puck-shell__state-icon">
+            <Spinner size="lg" label="" />
+          </span>
+          <h3 className="puck-shell__state-title">
+            {starting ? 'Loading editor' : 'Initializing editor'}
+          </h3>
+          <p className="text-muted">
+            {starting ? 'Preparing your content editor…' : 'Setting up your workspace…'}
+          </p>
         </div>
       </div>
     )
   }
 
-  if (!processedData.content || !Array.isArray(processedData.content)) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px] bg-slate-50">
-        <div className="text-center">
-          <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <RefreshCw size="24" className="text-blue-600 animate-spin" />
-          </div>
-          <h3 className="text-lg font-semibold text-slate-800 mb-2">Initializing Editor</h3>
-          <p className="text-slate-500">Setting up your workspace...</p>
-        </div>
-      </div>
-    )
-  }
+  const lockedCount = Object.values(lockedComponents).filter(Boolean).length
 
   return (
-    <div className={`w-full ${className}`}>
+    <div className={cn('puck-editor', 'puck-shell', className)}>
       <Puck
         config={configOverride}
         data={processedData}
@@ -282,7 +378,8 @@ export const PuckEditor = ({
           actionBar: (props) => (
             <ActionBarOverride {...props} lockedComponents={lockedComponents} setLockedComponents={setLockedComponents} />
           ),
-          header: () => <div />, // Empty header to remove publish button
+          // Our own header: no publish button, plus undo, panels and preview.
+          header: () => <EditorHeader lockedCount={lockedCount} />,
         }}
       />
     </div>

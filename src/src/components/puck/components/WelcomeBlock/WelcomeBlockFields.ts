@@ -9,7 +9,7 @@ export const WelcomeBlockFields = {
   },
   showTips: {
     type: 'select' as const,
-    label: 'Show Tips',
+    label: 'Show getting-started steps',
     options: [
       { label: 'Yes', value: true },
       { label: 'No', value: false },
@@ -26,11 +26,11 @@ export const WelcomeBlockFields = {
   },
   backgroundColor: {
     type: 'text' as const,
-    label: 'Background Color (hex or CSS color)',
+    label: 'Background color (any CSS color; default is the brand aurora)',
   },
   textColor: {
     type: 'text' as const,
-    label: 'Text Color (hex or CSS color)',
+    label: 'Text color (any CSS color; default follows the theme)',
   },
   padding: {
     type: 'text' as const,
@@ -38,6 +38,6 @@ export const WelcomeBlockFields = {
   },
   borderRadius: {
     type: 'text' as const,
-    label: 'Border Radius (CSS value)',
+    label: 'Corner radius (CSS value)',
   },
 }

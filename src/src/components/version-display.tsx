@@ -12,5 +12,5 @@ export function VersionDisplay() {
       .catch(() => setVersion('unknown'))
   }, [])
 
-  return <span className="text-xs text-muted-foreground">v{version}</span>
+  return <span className="text-xs text-muted">v{version}</span>
 }

@@ -4,23 +4,62 @@ import { QueryNames } from '@/lib/hooks/QueryConstants'
 import { useEmailing } from '@/lib/hooks/useEmailing'
 import { useGrantedPolicies } from '@/lib/hooks/useGrantedPolicies'
 import { Permissions } from '@/lib/utils'
+import {
+  Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Checkbox,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  Input,
+  PasswordInput,
+  Separator,
+  Skeleton,
+  Spinner,
+  toast,
+} from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
-import clsx from 'clsx'
-import { SyntheticEvent, useCallback, useEffect, useState } from 'react'
+import { Mail, Send } from 'lucide-react'
+import { SyntheticEvent, useCallback, useEffect, useId, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Button } from '../ui/button'
-import { Checkbox } from '../ui/checkbox'
-import { Input } from '../ui/input'
-import { useToast } from '../ui/use-toast'
+import './settings.css'
 import { TestEmail } from './TestEmail'
+
+function EmailingSkeleton() {
+  return (
+    <div className="stack stack--lg" aria-busy="true" aria-label="Loading email settings">
+      {Array.from({ length: 2 }).map((_, section) => (
+        <div key={section} className="form-grid form-grid--2">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <div key={i} className="stack stack--sm">
+              <Skeleton shape="text" className="settings-card__skeleton-label" />
+              <Skeleton className="settings-card__skeleton-input" />
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  )
+}
 
 export const Emailing = () => {
   const { can } = useGrantedPolicies()
-  const { toast } = useToast()
-  const { data } = useEmailing()
+  const { data, isLoading } = useEmailing()
   const queryClient = useQueryClient()
   const [openTestEmail, setOpenTestEmail] = useState<boolean>(false)
-  const { handleSubmit, register } = useForm()
+  const formId = useId()
+  const {
+    handleSubmit,
+    register,
+    formState: { isSubmitting },
+  } = useForm()
 
   const [emailSettingDto, setEmailSettingDto] = useState<EmailSettingsDto | undefined>(data)
 
@@ -44,141 +83,220 @@ export const Emailing = () => {
       await emailSettingsUpdate({
         ...emailSettingDto,
       } as EmailSettingsUpdateData)
-      toast({
-        title: 'Success',
-        description: 'Email settings updated successfully',
-        variant: 'default',
+      toast('Email settings saved', {
+        description: 'Outgoing mail will use the new settings.',
+        intent: 'success',
       })
       queryClient.invalidateQueries({ queryKey: [QueryNames.GetEmailing] })
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
-          description: "Email settings wasn&apos;t successfull.",
-          variant: 'destructive',
+        toast('Email settings not saved', {
+          description: "Email settings weren't saved. Please try again.",
+          intent: 'danger',
         })
       }
     }
   }
+
+  const canSave = can(Permissions.SETTINGS_EMAILING)
+
   return (
-    <section className="emailing p-5 xl:p-10">
+    <Card>
       {openTestEmail && <TestEmail onDismiss={() => setOpenTestEmail(false)} />}
-      <h3 className="text-xl font-medium">Emailing</h3>
-      <hr className="mt-2 border" />
-      <div className="pt-5">
-        <form onSubmit={handleSubmit(onSubmitEvent)}>
-          <div className="mb-5 space-y-5">
-            <Input
-              type="text"
-              {...register('defaultFromDisplayName')}
-              required
-              placeholder="Default from display name"
-              value={emailSettingDto?.defaultFromDisplayName ?? ''}
-              onChange={onChangeEvent}
-            />
-            <Input
-              type="email"
-              {...register('defaultFromAddress')}
-              required
-              placeholder="Default from address"
-              value={emailSettingDto?.defaultFromAddress ?? ''}
-              onChange={onChangeEvent}
-            />
-            <Input
-              type="text"
-              {...register('smtpHost')}
-              placeholder="Host"
-              value={emailSettingDto?.smtpHost ?? ''}
-              onChange={onChangeEvent}
-            />
+      <CardHeader>
+        <CardTitle asChild>
+          <h2 className="cluster">
+            <Mail size={18} aria-hidden className="settings-card__icon" />
+            Emailing
+          </h2>
+        </CardTitle>
+        <CardDescription>
+          The sender and the SMTP server that every email from this app goes out through.
+        </CardDescription>
+        {can(Permissions.SETTINGS_EMAILING_TEST) && (
+          <CardAction>
+            <Button intent="secondary" size="sm" onClick={() => setOpenTestEmail(true)}>
+              <Send size={14} aria-hidden />
+              Send test email
+            </Button>
+          </CardAction>
+        )}
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <EmailingSkeleton />
+        ) : (
+          <form id={formId} className="stack" onSubmit={handleSubmit(onSubmitEvent)}>
+            <section className="settings-card__section" aria-labelledby={`${formId}-sender`}>
+              <div className="settings-card__section-head">
+                <h3 id={`${formId}-sender`} className="settings-card__section-title">
+                  Sender
+                </h3>
+                <p className="text-sm text-muted">Who recipients see the email is from.</p>
+              </div>
+              <div className="form-grid form-grid--2">
+                <Field required>
+                  <FieldLabel>Display name</FieldLabel>
+                  <FieldControl>
+                    <Input
+                      type="text"
+                      {...register('defaultFromDisplayName')}
+                      placeholder="Acme Support"
+                      value={emailSettingDto?.defaultFromDisplayName ?? ''}
+                      onChange={onChangeEvent}
+                    />
+                  </FieldControl>
+                </Field>
+                <Field required>
+                  <FieldLabel>From address</FieldLabel>
+                  <FieldControl>
+                    <Input
+                      type="email"
+                      {...register('defaultFromAddress')}
+                      placeholder="noreply@acme.com"
+                      value={emailSettingDto?.defaultFromAddress ?? ''}
+                      onChange={onChangeEvent}
+                    />
+                  </FieldControl>
+                </Field>
+              </div>
+            </section>
 
-            <Input
-              type="number"
-              {...register('smtpPort')}
-              required
-              placeholder="Port"
-              value={emailSettingDto?.smtpPort ?? 0}
-              onChange={onChangeEvent}
-            />
+            <section className="settings-card__section" aria-labelledby={`${formId}-smtp`}>
+              <div className="settings-card__section-head">
+                <h3 id={`${formId}-smtp`} className="settings-card__section-title">
+                  SMTP server
+                </h3>
+                <p className="text-sm text-muted">Where the mail is handed over for delivery.</p>
+              </div>
+              <div className="form-grid form-grid--2">
+                <Field>
+                  <FieldLabel>Host</FieldLabel>
+                  <FieldControl>
+                    <Input
+                      type="text"
+                      {...register('smtpHost')}
+                      placeholder="smtp.acme.com"
+                      value={emailSettingDto?.smtpHost ?? ''}
+                      onChange={onChangeEvent}
+                    />
+                  </FieldControl>
+                </Field>
+                <Field required>
+                  <FieldLabel>Port</FieldLabel>
+                  <FieldControl>
+                    <Input
+                      type="number"
+                      inputMode="numeric"
+                      {...register('smtpPort')}
+                      placeholder="587"
+                      value={emailSettingDto?.smtpPort ?? 0}
+                      onChange={onChangeEvent}
+                    />
+                  </FieldControl>
+                  <FieldDescription>Usually 587 with TLS, or 465 with SSL.</FieldDescription>
+                </Field>
+                <Field orientation="horizontal" className="settings-card__option">
+                  <FieldControl>
+                    <Checkbox
+                      {...register('smtpEnableSsl')}
+                      checked={emailSettingDto?.smtpEnableSsl}
+                      onCheckedChange={(checked) => {
+                        setEmailSettingDto({
+                          ...emailSettingDto,
+                          smtpEnableSsl: checked === true,
+                        })
+                      }}
+                    />
+                  </FieldControl>
+                  <FieldLabel>Enable SSL</FieldLabel>
+                  <FieldDescription>Encrypt the connection to the server.</FieldDescription>
+                </Field>
+                <Field orientation="horizontal" className="settings-card__option">
+                  <FieldControl>
+                    <Checkbox
+                      name="smtpUseDefaultCredentials"
+                      checked={emailSettingDto?.smtpUseDefaultCredentials}
+                      onCheckedChange={(checked) =>
+                        setEmailSettingDto({
+                          ...emailSettingDto,
+                          smtpUseDefaultCredentials: checked === true,
+                        })
+                      }
+                    />
+                  </FieldControl>
+                  <FieldLabel>Use default credentials</FieldLabel>
+                  <FieldDescription>Sign in as the account the server runs under.</FieldDescription>
+                </Field>
+              </div>
+            </section>
 
-            <div className={clsx('flex items-center space-x-2')}>
-              <Checkbox
-                id="ssl"
-                {...register('smtpEnableSsl')}
-                checked={emailSettingDto?.smtpEnableSsl}
-                onCheckedChange={(checked) => {
-                  setEmailSettingDto({
-                    ...emailSettingDto,
-                    smtpEnableSsl: !!checked.valueOf(),
-                  })
-                }}
-              />
-              <label htmlFor="ssl" className="text-sm font-medium leading-none">
-                Enable ssl
-              </label>
-            </div>
-
-            <div className={clsx('flex items-center space-x-2')}>
-              <Checkbox
-                id="credentials"
-                name="smtpUseDefaultCredentials"
-                checked={emailSettingDto?.smtpUseDefaultCredentials}
-                onCheckedChange={(checked) =>
-                  setEmailSettingDto({
-                    ...emailSettingDto,
-                    smtpUseDefaultCredentials: !!checked.valueOf(),
-                  })
-                }
-              />
-              <label htmlFor="credentials" className="text-sm font-medium leading-none">
-                Use default credentials
-              </label>
-            </div>
             {!emailSettingDto?.smtpUseDefaultCredentials && (
-              <>
-                <Input
-                  type="text"
-                  {...register('smtpDomain')}
-                  placeholder="Domain"
-                  value={emailSettingDto?.smtpDomain ?? ''}
-                  onChange={onChangeEvent}
-                />
-
-                <Input
-                  type="text"
-                  {...register('smtpUserName')}
-                  placeholder="User name"
-                  value={emailSettingDto?.smtpUserName ?? ''}
-                  onChange={onChangeEvent}
-                />
-
-                <Input
-                  type="password"
-                  {...register('smtpPassword')}
-                  placeholder="Password"
-                  value={emailSettingDto?.smtpPassword ?? ''}
-                  onChange={onChangeEvent}
-                />
-              </>
-            )}
-          </div>
-          <hr className="mt-2 border" />
-          <div className="w-full space-x-5 space-y-5">
-            {can(Permissions.SETTINGS_EMAILING) && <Button type="submit">Save</Button>}
-            {can(Permissions.SETTINGS_EMAILING_TEST) && (
-              <Button
-                variant="default"
-                onClick={(e: { preventDefault: () => void }) => {
-                  e.preventDefault()
-                  setOpenTestEmail(true)
-                }}
+              <section
+                className="settings-card__section"
+                aria-labelledby={`${formId}-credentials`}
               >
-                Send Test Email
-              </Button>
+                <div className="settings-card__section-head">
+                  <h3 id={`${formId}-credentials`} className="settings-card__section-title">
+                    Credentials
+                  </h3>
+                  <p className="text-sm text-muted">
+                    The account used to sign in to the SMTP server.
+                  </p>
+                </div>
+                <div className="form-grid form-grid--2">
+                  <Field className="form-grid__full">
+                    <FieldLabel>Domain</FieldLabel>
+                    <FieldControl>
+                      <Input
+                        type="text"
+                        {...register('smtpDomain')}
+                        placeholder="Optional"
+                        value={emailSettingDto?.smtpDomain ?? ''}
+                        onChange={onChangeEvent}
+                      />
+                    </FieldControl>
+                  </Field>
+                  <Field>
+                    <FieldLabel>User name</FieldLabel>
+                    <FieldControl>
+                      <Input
+                        type="text"
+                        {...register('smtpUserName')}
+                        autoComplete="off"
+                        value={emailSettingDto?.smtpUserName ?? ''}
+                        onChange={onChangeEvent}
+                      />
+                    </FieldControl>
+                  </Field>
+                  <Field>
+                    <FieldLabel>Password</FieldLabel>
+                    <FieldControl>
+                      <PasswordInput
+                        {...register('smtpPassword')}
+                        autoComplete="new-password"
+                        value={emailSettingDto?.smtpPassword ?? ''}
+                        onChange={onChangeEvent}
+                      />
+                    </FieldControl>
+                  </Field>
+                </div>
+              </section>
             )}
-          </div>
-        </form>
-      </div>
-    </section>
+          </form>
+        )}
+      </CardContent>
+      {canSave && (
+        <>
+          <Separator />
+          <CardFooter>
+            <Button type="submit" form={formId} disabled={isLoading || isSubmitting}>
+              {isSubmitting && <Spinner size="sm" label="Saving email settings" />}
+              {isSubmitting ? 'Saving…' : 'Save changes'}
+            </Button>
+          </CardFooter>
+        </>
+      )}
+    </Card>
   )
 }

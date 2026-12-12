@@ -1,15 +1,15 @@
 export const TestimonialBlockFields = {
   quote: {
     type: 'textarea' as const,
-    label: 'Testimonial Quote',
+    label: 'Quote',
   },
   author: {
     type: 'text' as const,
-    label: 'Author Name',
+    label: 'Name',
   },
   position: {
     type: 'text' as const,
-    label: 'Position/Title',
+    label: 'Role or title',
   },
   company: {
     type: 'text' as const,
@@ -17,7 +17,7 @@ export const TestimonialBlockFields = {
   },
   avatar: {
     type: 'text' as const,
-    label: 'Avatar URL',
+    label: 'Photo URL (initials show without one)',
   },
   rating: {
     type: 'select' as const,
@@ -51,11 +51,11 @@ export const TestimonialBlockFields = {
   },
   backgroundColor: {
     type: 'text' as const,
-    label: 'Background Color (hex or CSS color)',
+    label: 'Background color (any CSS color; default follows the theme)',
   },
   textColor: {
     type: 'text' as const,
-    label: 'Text Color (hex or CSS color)',
+    label: 'Text color (any CSS color; default follows the theme)',
   },
   padding: {
     type: 'text' as const,

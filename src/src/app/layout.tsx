@@ -2,18 +2,24 @@ import GoogleAnalytics from '@/components/analytics/google-analytics'
 import UmamiAnalytics from '@/components/analytics/umami-analytics'
 import { setUpLayoutConfig } from '@/lib/auth'
 import ReactQueryProviders from '@/lib/provider/QueryClientProvider'
+import { THEME_COOKIE } from '@/lib/theme'
 import { cn } from '@/lib/utils'
+import '@measured/puck/puck.css'
+import { Toaster } from '@nuvui/react'
+import '@nuvui/react/styles.css'
+import '@nuvui/table/styles.css'
+import '@nuvui/backgrounds/styles.css'
 import type { Metadata } from 'next'
-import { Inter as FontSans } from 'next/font/google'
+import { Bricolage_Grotesque, Geist, Geist_Mono } from 'next/font/google'
+import { cookies } from 'next/headers'
 import React from 'react'
 import './globals.css'
 
 await setUpLayoutConfig()
 
-const fontSans = FontSans({
-  subsets: ['latin'],
-  variable: '--font-sans',
-})
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist' })
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' })
+const bricolage = Bricolage_Grotesque({ subsets: ['latin'], variable: '--font-bricolage' })
 
 export const metadata: Metadata = {
   title: 'ABP React',
@@ -21,19 +27,22 @@ export const metadata: Metadata = {
 }
 
 /**
- * RootLayout component that sets up the basic HTML structure for the application.
- * It includes meta tags, favicon, and optionally includes analytics scripts if the environment variables are set.
- *
- * @param {Readonly<{ children: React.ReactNode }>} props - The props object containing children elements to be rendered within the layout.
- * @returns {React.ReactElement} The root layout component.
+ * RootLayout sets up the HTML shell: fonts, the theme (`data-theme`, read from a cookie,
+ * dark unless the visitor chose light), the toast region and the analytics scripts.
  */
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  const theme = (await cookies()).get(THEME_COOKIE)?.value === 'light' ? 'light' : 'dark'
+
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      data-theme={theme}
+      className={cn(geist.variable, geistMono.variable, bricolage.variable)}
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -49,8 +58,9 @@ export default function RootLayout({
           <GoogleAnalytics trackingId={process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_TRACKING_ID} />
         )}
       </head>
-      <body className={cn('min-h-screen bg-background font-sans antialiased', fontSans.variable)}>
+      <body>
         <ReactQueryProviders>{children}</ReactQueryProviders>
+        <Toaster position="bottom-end" />
       </body>
     </html>
   )

@@ -1,0 +1,126 @@
+/* Puck Testimonial block. Colors and padding an editor typed arrive as inline values. */
+
+.puck-testimonial {
+  --nuv-avatar-bg: color-mix(in oklab, var(--color-primary) 16%, var(--color-surface));
+  --nuv-avatar-fg: var(--color-primary);
+  position: relative;
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+  margin: 0;
+  color: var(--puck-testimonial-fg, var(--color-foreground));
+  background: var(--puck-testimonial-bg, var(--color-surface));
+  border-radius: var(--radius-xl);
+  text-align: start;
+  justify-items: start;
+}
+
+/* Styles */
+.puck-testimonial--card {
+  overflow: hidden;
+  border: 1px solid var(--app-hairline);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--app-shadow-card), var(--app-shadow-glow);
+}
+
+/* A wash of brand light in the card's corner. */
+.puck-testimonial--card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto auto;
+  inline-size: 60%;
+  block-size: 70%;
+  background: radial-gradient(circle at 100% 0%, var(--app-glow), transparent 70%);
+  pointer-events: none;
+}
+
+.puck-testimonial--minimal {
+  background: var(--puck-testimonial-bg, transparent);
+  border: 1px solid var(--color-border);
+}
+
+.puck-testimonial--minimal .puck-testimonial__quote {
+  font-style: italic;
+  font-weight: var(--font-weight-normal);
+}
+
+/* Alignment */
+.puck-testimonial--align-center {
+  text-align: center;
+  justify-items: center;
+}
+
+.puck-testimonial--align-right {
+  text-align: end;
+  justify-items: end;
+}
+
+.puck-testimonial--align-right .puck-testimonial__person {
+  flex-direction: row-reverse;
+}
+
+.puck-testimonial--align-center .puck-testimonial__person {
+  flex-direction: column;
+}
+
+/* Parts */
+.puck-testimonial__rating {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  color: var(--color-warning);
+}
+
+.puck-testimonial__star {
+  opacity: 0.35;
+}
+
+.puck-testimonial__star--filled {
+  fill: currentColor;
+  opacity: 1;
+}
+
+.puck-testimonial__quote {
+  position: relative;
+  margin: 0;
+  max-inline-size: 60ch;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-relaxed);
+  letter-spacing: -0.01em;
+}
+
+.puck-testimonial__person {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+/* A thin ring in the brand gradient around the photo. */
+.puck-testimonial__avatar {
+  display: inline-grid;
+  flex: none;
+  padding: 2px;
+  border-radius: var(--radius-full);
+  background: var(--app-gradient);
+}
+
+.puck-testimonial__who {
+  display: grid;
+  gap: calc(var(--spacing) * 0.5);
+}
+
+.puck-testimonial__name {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-base);
+}
+
+.puck-testimonial__role {
+  font-size: var(--text-sm);
+  color: color-mix(in oklab, currentColor 68%, transparent);
+}
+
+.puck-testimonial__company {
+  font-weight: var(--font-weight-medium);
+}

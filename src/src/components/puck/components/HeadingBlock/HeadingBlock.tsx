@@ -1,6 +1,11 @@
 'use client'
 
+import { cn } from '@/lib/utils'
 import { HeadingBlockProps } from './HeadingBlockProps'
+import { HeadingBlockDefaults } from './HeadingBlockDefaults'
+import './heading-block.css'
+
+const LEVELS = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const
 
 export const HeadingBlock = ({
   title,
@@ -8,60 +13,35 @@ export const HeadingBlock = ({
   alignment = 'left',
   fontSize = '3xl',
   fontWeight = 'bold',
-  color = '#1f2937',
+  color = HeadingBlockDefaults.color,
   margin = '16px',
 }: HeadingBlockProps) => {
   // Ensure title is always a string
-  const safeTitle = typeof title === 'string' ? title : 
-                   typeof title === 'object' && title !== null ? JSON.stringify(title) :
-                   'Enter your heading here...'
-  const fontSizeMap = {
-    sm: '14px',
-    base: '16px',
-    lg: '18px',
-    xl: '20px',
-    '2xl': '24px',
-    '3xl': '30px',
-    '4xl': '36px',
-    '5xl': '48px',
-  }
+  const safeTitle =
+    typeof title === 'string'
+      ? title
+      : typeof title === 'object' && title !== null
+        ? JSON.stringify(title)
+        : 'Enter your heading here...'
 
-  const fontWeightMap = {
-    normal: 'normal',
-    medium: '500',
-    semibold: '600',
-    bold: 'bold',
-    extrabold: '800',
-  }
+  const Tag = LEVELS.includes(level) ? level : 'h1'
 
-  const styles = {
-    textAlign: alignment,
-    fontSize: fontSizeMap[fontSize],
-    fontWeight: fontWeightMap[fontWeight],
-    color,
-    margin,
-    lineHeight: '1.2',
-    padding: '16px',
-  } as React.CSSProperties
+  // The saved default color was a dark gray for light pages; left alone, the
+  // theme's text color takes its place so the heading reads in dark mode too.
+  const customColor = color && color !== HeadingBlockDefaults.color ? color : undefined
 
-  const renderHeading = () => {
-    switch (level) {
-      case 'h1':
-        return <h1 style={styles}>{safeTitle}</h1>
-      case 'h2':
-        return <h2 style={styles}>{safeTitle}</h2>
-      case 'h3':
-        return <h3 style={styles}>{safeTitle}</h3>
-      case 'h4':
-        return <h4 style={styles}>{safeTitle}</h4>
-      case 'h5':
-        return <h5 style={styles}>{safeTitle}</h5>
-      case 'h6':
-        return <h6 style={styles}>{safeTitle}</h6>
-      default:
-        return <h1 style={styles}>{safeTitle}</h1>
-    }
-  }
-
-  return <div style={{ padding: '32px 16px' }}>{renderHeading()}</div>
+  return (
+    <div className={cn('heading-block', `heading-block--${alignment}`)}>
+      <Tag
+        className={cn(
+          'heading-block__title',
+          `heading-block__title--size-${fontSize}`,
+          `heading-block__title--weight-${fontWeight}`
+        )}
+        style={{ margin, color: customColor }}
+      >
+        {safeTitle}
+      </Tag>
+    </div>
+  )
 }

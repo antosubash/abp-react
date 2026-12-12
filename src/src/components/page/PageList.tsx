@@ -1,23 +1,25 @@
 'use client'
 import { VoloCmsKitAdminPagesPageDto } from '@/client'
-import { Button } from '@/components/ui/button'
-import { CustomTable } from '@/components/ui/CustomTable'
-import Error from '@/components/ui/Error'
-import Loader from '@/components/ui/Loader'
-import { Search } from '@/components/ui/Search'
-import { useToast } from '@/components/ui/use-toast'
+import { CustomTable } from '@/components/shared/CustomTable'
+import ErrorState from '@/components/shared/ErrorState'
+import { Search } from '@/components/shared/Search'
 import { QueryNames } from '@/lib/hooks/QueryConstants'
 import { usePages } from '@/lib/hooks/usePages'
 import { Permissions } from '@/lib/utils'
+import { Badge, Button } from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { ColumnDef, PaginationState, getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { ExternalLink, FileText, Home } from 'lucide-react'
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useMemo, useState } from 'react'
 import { PermissionActions } from '../permission/PermissionActions'
 import { DeletePage } from './DeletePage'
+import './page-list.css'
 
 export const PageList = () => {
-  const { toast } = useToast()
   const queryClient = useQueryClient()
+  const router = useRouter()
 
   const [searchStr, setSearchStr] = useState<string>('')
   const [deleteDialog, setDeleteDialog] = useState<{ pageId: string; title: string } | null>(null)
@@ -26,7 +28,7 @@ export const PageList = () => {
     pageSize: 10,
   })
 
-  const { isLoading, data, isError, error } = usePages(
+  const { isLoading, data, isError } = usePages(
     pagination.pageIndex,
     pagination.pageSize,
     searchStr || undefined
@@ -40,13 +42,9 @@ export const PageList = () => {
   const columns = useMemo(
     () =>
       getPageColumns({
-        onView: (page) => {
-          // Navigate to view page using slug
-          window.location.href = `/pages/${page.slug}`
-        },
         onEdit: (page) => {
           // Navigate to edit page
-          window.location.href = `/admin/cms/pages/${page.id}/edit`
+          router.push(`/admin/cms/pages/${page.id}/edit`)
         },
         onDelete: (page) =>
           setDeleteDialog({
@@ -54,7 +52,7 @@ export const PageList = () => {
             title: page.title!,
           }),
       }),
-    []
+    [router]
   )
 
   const table = useReactTable({
@@ -67,11 +65,10 @@ export const PageList = () => {
     manualPagination: true,
   })
 
-  if (isLoading) return <Loader />
-  if (isError) return <Error />
+  if (isError) return <ErrorState />
 
   return (
-    <>
+    <section className="page-list">
       {deleteDialog && (
         <DeletePage
           page={{
@@ -81,18 +78,33 @@ export const PageList = () => {
           onDismiss={handleDeleteComplete}
         />
       )}
-      <Search onUpdate={setSearchStr} value={searchStr} />
+      <div className="page-list__toolbar">
+        <Search
+          onUpdate={setSearchStr}
+          value={searchStr}
+          placeholder="Search pages…"
+          label="Search pages"
+          className="page-list__search"
+        />
+        {!isLoading && (
+          <p className="text-sm text-muted" role="status">
+            {data?.totalCount ?? 0} {data?.totalCount === 1 ? 'page' : 'pages'}
+          </p>
+        )}
+      </div>
       <CustomTable<VoloCmsKitAdminPagesPageDto>
         table={table}
         totalCount={data?.totalCount ?? 0}
         pageSize={pagination.pageSize}
+        isLoading={isLoading}
+        emptyStateMessage={searchStr ? `No pages match “${searchStr}”` : 'No pages yet'}
+        aria-label="CMS pages"
       />
-    </>
+    </section>
   )
 }
 
 const getPageColumns = (actions: {
-  onView: (page: VoloCmsKitAdminPagesPageDto) => void
   onEdit: (page: VoloCmsKitAdminPagesPageDto) => void
   onDelete: (page: VoloCmsKitAdminPagesPageDto) => void
 }): ColumnDef<VoloCmsKitAdminPagesPageDto>[] => [
@@ -100,49 +112,83 @@ const getPageColumns = (actions: {
     header: 'Page Management',
     columns: [
       {
-        accessorKey: 'actions',
-        header: 'Actions',
-        cell: (info) => (
-          <div className="flex gap-2">
-            <Button size="sm" variant="outline" onClick={() => actions.onView(info.row.original)}>
-              View
-            </Button>
-            <PermissionActions
-              actions={[
-                {
-                  icon: 'pencil',
-                  policy: Permissions.CMSKIT_PAGES_UPDATE,
-                  callback: () => actions.onEdit(info.row.original),
-                },
-                {
-                  icon: 'trash',
-                  policy: Permissions.CMSKIT_PAGES_DELETE,
-                  callback: () => actions.onDelete(info.row.original),
-                },
-              ]}
-            />
-          </div>
-        ),
-      },
-      {
         accessorKey: 'title',
-        header: 'Title',
-        cell: (info) => info.getValue(),
-      },
-      {
-        accessorKey: 'slug',
-        header: 'Slug',
-        cell: (info) => info.getValue(),
+        header: 'Page',
+        cell: (info) => {
+          const page = info.row.original
+          return (
+            <div className="page-list__page">
+              <span className="page-list__page-icon" aria-hidden="true">
+                {page.isHomePage ? <Home size={16} /> : <FileText size={16} />}
+              </span>
+              <span className="page-list__page-text">
+                <span className="page-list__title">{page.title || 'Untitled page'}</span>
+                <span className="page-list__slug text-mono text-xs">/{page.slug}</span>
+              </span>
+            </div>
+          )
+        },
       },
       {
         accessorKey: 'isHomePage',
-        header: 'Home Page',
-        cell: (info) => (info.getValue() ? 'Yes' : 'No'),
+        header: 'Status',
+        cell: (info) => {
+          const page = info.row.original
+          return (
+            <div className="cluster cluster--xs">
+              {page.isHomePage ? (
+                <Badge intent="primary">
+                  <Home size={12} aria-hidden /> Home page
+                </Badge>
+              ) : (
+                <Badge intent="neutral">Page</Badge>
+              )}
+              {page.layoutName && <Badge variant="outline">Layout: {page.layoutName}</Badge>}
+              {page.style && <Badge variant="outline">Custom CSS</Badge>}
+              {page.script && <Badge variant="outline">Custom JS</Badge>}
+            </div>
+          )
+        },
       },
       {
         accessorKey: 'creationTime',
         header: 'Created',
-        cell: (info) => new Date(info.getValue() as string).toLocaleDateString(),
+        cell: (info) => (
+          <span className="page-list__date">
+            {new Date(info.getValue() as string).toLocaleDateString()}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'actions',
+        header: () => <span className="sr-only">Actions</span>,
+        cell: (info) => {
+          const page = info.row.original
+          return (
+            <div className="page-list__actions">
+              <Button asChild size="sm" intent="ghost">
+                <Link href={`/pages/${page.slug}`} aria-label={`View ${page.title ?? 'page'}`}>
+                  <ExternalLink size={14} aria-hidden />
+                  View
+                </Link>
+              </Button>
+              <PermissionActions
+                actions={[
+                  {
+                    icon: 'pencil',
+                    policy: Permissions.CMSKIT_PAGES_UPDATE,
+                    callback: () => actions.onEdit(page),
+                  },
+                  {
+                    icon: 'trash',
+                    policy: Permissions.CMSKIT_PAGES_DELETE,
+                    callback: () => actions.onDelete(page),
+                  },
+                ]}
+              />
+            </div>
+          )
+        },
       },
     ],
   },

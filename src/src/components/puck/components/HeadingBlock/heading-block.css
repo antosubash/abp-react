@@ -1,0 +1,84 @@
+/* HeadingBlock: a heading of any level, in the display face. */
+
+.heading-block {
+  padding: calc(var(--spacing) * 4);
+  text-align: start;
+}
+
+.heading-block--center {
+  text-align: center;
+}
+
+.heading-block--right {
+  text-align: end;
+}
+
+.heading-block__title {
+  font-family: var(--font-display);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-foreground);
+  text-wrap: balance;
+}
+
+/* Sizes. The large ones scale down on small screens. */
+.heading-block__title--size-sm {
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+}
+
+.heading-block__title--size-base {
+  font-size: var(--text-base);
+  letter-spacing: -0.01em;
+}
+
+.heading-block__title--size-lg {
+  font-size: var(--text-lg);
+  letter-spacing: -0.01em;
+}
+
+.heading-block__title--size-xl {
+  font-size: var(--text-xl);
+}
+
+.heading-block__title--size-2xl {
+  font-size: clamp(1.3rem, 1.15rem + 0.6vw, 1.5rem);
+}
+
+.heading-block__title--size-3xl {
+  font-size: clamp(1.55rem, 1.3rem + 1.1vw, 1.875rem);
+  letter-spacing: -0.025em;
+}
+
+.heading-block__title--size-4xl {
+  font-size: clamp(1.8rem, 1.4rem + 1.8vw, 2.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+
+.heading-block__title--size-5xl {
+  font-size: clamp(2.1rem, 1.4rem + 3vw, 3rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+/* Weights. */
+.heading-block__title--weight-normal {
+  font-weight: var(--font-weight-normal);
+}
+
+.heading-block__title--weight-medium {
+  font-weight: var(--font-weight-medium);
+}
+
+.heading-block__title--weight-semibold {
+  font-weight: var(--font-weight-semibold);
+}
+
+.heading-block__title--weight-bold {
+  font-weight: var(--font-weight-bold);
+}
+
+.heading-block__title--weight-extrabold {
+  font-weight: 800;
+}

@@ -1,0 +1,25 @@
+.toggle-permission {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+}
+
+.toggle-permission__all {
+  font-weight: var(--font-weight-semibold);
+}
+
+.toggle-permission__list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toggle-permission__item {
+  padding-inline-start: calc(var(--spacing) * 2);
+}
+
+.toggle-permission__item--child {
+  padding-inline-start: calc(var(--spacing) * 8);
+  border-inline-start: 1px solid var(--color-border);
+  margin-inline-start: calc(var(--spacing) * 4);
+}

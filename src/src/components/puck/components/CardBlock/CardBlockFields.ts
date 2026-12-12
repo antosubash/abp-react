@@ -42,18 +42,18 @@ export const CardBlockFields = {
   },
   backgroundColor: {
     type: 'text' as const,
-    label: 'Background Color (hex or CSS color)',
+    label: 'Background Color (any CSS color; #ffffff follows the theme)',
   },
   borderColor: {
     type: 'text' as const,
-    label: 'Border Color (hex or CSS color)',
+    label: 'Border Color, outline cards (any CSS color; #e5e7eb follows the theme)',
   },
   padding: {
     type: 'text' as const,
-    label: 'Padding (CSS value)',
+    label: 'Padding (CSS value; 24px follows the theme)',
   },
   borderRadius: {
     type: 'text' as const,
-    label: 'Border Radius (CSS value)',
+    label: 'Corner Radius (CSS value; 8px follows the theme)',
   },
 }

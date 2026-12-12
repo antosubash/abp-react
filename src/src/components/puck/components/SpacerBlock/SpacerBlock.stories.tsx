@@ -50,7 +50,7 @@ export const WithColor: Story = {
     args: {
       ...Default.args,
       height: '60px',
-      backgroundColor: '#f0f0f0',
+      backgroundColor: 'var(--color-muted)',
     },
   }
   
@@ -58,7 +58,7 @@ export const WithColor: Story = {
     args: {
       ...Default.args,
       height: '80px',
-      borderTop: '2px solid #3b82f6',
-      borderBottom: '2px solid #3b82f6',
+      borderTop: '2px solid var(--color-primary)',
+      borderBottom: '2px solid var(--color-primary)',
     },
   }

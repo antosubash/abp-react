@@ -1,3 +1,4 @@
+'use client'
 import { userDelete } from '@/client'
 import {
   AlertDialog,
@@ -6,37 +7,43 @@ import {
   AlertDialogContent,
   AlertDialogDescription,
   AlertDialogFooter,
-  AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { useToast } from '@/components/ui/use-toast'
-import { useEffect, useState } from 'react'
+  Spinner,
+  toast,
+} from '@nuvui/react'
+import { Trash2 } from 'lucide-react'
+import { type MouseEvent, useEffect, useState } from 'react'
 
 type DeleteUserProps = {
   user: { userId: string; username: string }
   onDismiss: () => void
 }
 export const DeleteUser = ({ user: { userId, username }, onDismiss }: DeleteUserProps) => {
-  const { toast } = useToast()
   const [open, setOpen] = useState<boolean>(false)
-  const onYesEvent = async () => {
+  const [deleting, setDeleting] = useState(false)
+
+  const onYesEvent = async (event: MouseEvent) => {
+    // Keep the dialog open until the request is through.
+    event.preventDefault()
+    setDeleting(true)
     try {
       await userDelete({
         path: { id: userId },
       })
-      toast({
-        title: 'Success',
+      toast('User deleted', {
         description: `User "${username}" has been deleted successfully.`,
+        intent: 'success',
       })
       onDismiss()
     } catch (err: unknown) {
       if (err instanceof Error) {
-        toast({
-          title: 'Failed',
+        toast("Couldn't delete the user", {
           description: `There was a problem when deleting the user "${username}". Kindly try again.`,
-          variant: 'destructive',
+          intent: 'danger',
         })
       }
+    } finally {
+      setDeleting(false)
     }
   }
 
@@ -45,18 +52,24 @@ export const DeleteUser = ({ user: { userId, username }, onDismiss }: DeleteUser
   }, [])
 
   return (
-    <AlertDialog open={open}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete your this user &quot;
-            {username}&quot;
-          </AlertDialogDescription>
-        </AlertDialogHeader>
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !deleting) onDismiss()
+      }}
+    >
+      <AlertDialogContent size="sm">
+        <AlertDialogTitle>Delete {username}?</AlertDialogTitle>
+        <AlertDialogDescription>
+          This action cannot be undone. The user &quot;{username}&quot; and their access will be
+          permanently removed.
+        </AlertDialogDescription>
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={onDismiss}>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={onYesEvent}>Yes</AlertDialogAction>
+          <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+          <AlertDialogAction intent="danger" onClick={onYesEvent} disabled={deleting}>
+            {deleting ? <Spinner size="sm" label="Deleting" /> : <Trash2 size={16} aria-hidden />}
+            {deleting ? 'Deleting…' : 'Delete user'}
+          </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

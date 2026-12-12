@@ -1,0 +1,217 @@
+.dashboard__welcome {
+  position: relative;
+  display: grid;
+  gap: calc(var(--spacing) * 6);
+  align-items: center;
+  padding: calc(var(--spacing) * 8) calc(var(--spacing) * 6);
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(80% 140% at 0% 0%, color-mix(in oklab, var(--color-primary) 24%, transparent), transparent 60%),
+    radial-gradient(60% 120% at 100% 100%, color-mix(in oklab, var(--app-accent) 18%, transparent), transparent 60%),
+    radial-gradient(50% 80% at 70% 0%, color-mix(in oklab, var(--app-accent-2) 14%, transparent), transparent 60%),
+    var(--color-surface);
+  box-shadow: var(--app-shadow-card);
+}
+
+/* A faint grid over the welcome panel. */
+.dashboard__welcome::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--app-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask: radial-gradient(ellipse at 30% 0%, black, transparent 70%);
+  mask: radial-gradient(ellipse at 30% 0%, black, transparent 70%);
+}
+
+@media (min-width: 64rem) {
+  .dashboard__welcome {
+    grid-template-columns: 1fr auto;
+    padding: calc(var(--spacing) * 10);
+  }
+}
+
+.dashboard__welcome-text {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+}
+
+.dashboard__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-primary);
+}
+
+.dashboard__title {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.dashboard__lead {
+  color: var(--color-muted-foreground);
+  font-size: var(--text-lg);
+}
+
+.dashboard__identity {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+  min-inline-size: 0;
+  padding: calc(var(--spacing) * 5);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--app-shadow-glow);
+}
+
+.dashboard__avatar {
+  box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 5px var(--color-primary);
+}
+
+.dashboard__identity-text {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.dashboard__name {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+}
+
+.dashboard__stats {
+  --nuv-card-shadow: var(--app-shadow-card);
+}
+
+.dashboard__stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+}
+
+.dashboard__grid {
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+}
+
+@media (min-width: 64rem) {
+  .dashboard__grid {
+    grid-template-columns: 1.1fr 1fr;
+  }
+  .dashboard__links {
+    grid-row: span 2;
+  }
+}
+
+.dashboard__link-list {
+  display: grid;
+  gap: calc(var(--spacing) * 2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard__link {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+  min-block-size: var(--nuv-touch-size);
+  padding: calc(var(--spacing) * 3);
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dashboard__link,
+  .dashboard__link-arrow {
+    transition:
+      background-color var(--nuv-duration-base) var(--ease-out),
+      border-color var(--nuv-duration-base) var(--ease-out),
+      transform var(--nuv-duration-base) var(--ease-out);
+  }
+}
+
+@media (hover: hover) {
+  .dashboard__link:hover {
+    background: color-mix(in oklab, var(--color-primary) 7%, transparent);
+    border-color: color-mix(in oklab, var(--color-primary) 22%, transparent);
+  }
+  .dashboard__link:hover .dashboard__link-arrow {
+    transform: translate(2px, -2px);
+    color: var(--color-primary);
+  }
+}
+
+.dashboard__link-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  flex: none;
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 13%, transparent);
+}
+
+.dashboard__link-text {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.dashboard__link-label {
+  font-weight: var(--font-weight-semibold);
+}
+
+.dashboard__link-arrow {
+  color: var(--color-muted-foreground);
+}
+
+.dashboard__check {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 2);
+  font-size: var(--text-sm);
+}
+
+.dashboard__check--ok svg {
+  color: var(--color-success);
+}
+
+.dashboard__check--no svg {
+  color: var(--color-danger);
+}
+
+.dashboard__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: calc(var(--spacing) * 4);
+  margin: 0;
+}
+
+.dashboard__facts dt {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5);
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+}
+
+.dashboard__facts dd {
+  margin: 2px 0 0;
+  font-weight: var(--font-weight-medium);
+}
+
+.dashboard__separator {
+  margin-block: calc(var(--spacing) * 4);
+}

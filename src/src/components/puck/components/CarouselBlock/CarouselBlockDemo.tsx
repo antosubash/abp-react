@@ -3,6 +3,7 @@
 import React from 'react'
 import { CarouselBlock } from './CarouselBlock'
 import type { CarouselBlockProps } from './CarouselBlockProps'
+import './carousel-block-demo.css'
 
 export const CarouselBlockDemo = () => {
   // Basic carousel with default settings
@@ -142,28 +143,23 @@ export const CarouselBlockDemo = () => {
   }
 
   return (
-    <div className="space-y-12 p-8">
-      <div>
-        <h2 className="text-3xl font-bold mb-6">Carousel Block Examples</h2>
-        
-        {/* Basic Carousel */}
-        <div className="mb-8">
-          <h3 className="text-xl font-semibold mb-4">Basic Carousel</h3>
-          <CarouselBlock {...basicCarouselProps} />
-        </div>
+    <div className="carousel-block-demo">
+      <h2 className="carousel-block-demo__title">Carousel Block Examples</h2>
 
-        {/* Minimal Carousel */}
-        <div className="mb-8">
-          <h3 className="text-xl font-semibold mb-4">Minimal Carousel (No Auto-play)</h3>
-          <CarouselBlock {...minimalCarouselProps} />
-        </div>
+      <section className="carousel-block-demo__section">
+        <h3 className="carousel-block-demo__heading">Basic Carousel</h3>
+        <CarouselBlock {...basicCarouselProps} />
+      </section>
 
-        {/* Hero Carousel */}
-        <div className="mb-8">
-          <h3 className="text-xl font-semibold mb-4">Hero Carousel (Responsive)</h3>
-          <CarouselBlock {...heroCarouselProps} />
-        </div>
-      </div>
+      <section className="carousel-block-demo__section">
+        <h3 className="carousel-block-demo__heading">Minimal Carousel (No Auto-play)</h3>
+        <CarouselBlock {...minimalCarouselProps} />
+      </section>
+
+      <section className="carousel-block-demo__section">
+        <h3 className="carousel-block-demo__heading">Hero Carousel (Responsive)</h3>
+        <CarouselBlock {...heroCarouselProps} />
+      </section>
     </div>
   )
-} 
+}

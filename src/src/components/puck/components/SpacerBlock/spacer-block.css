@@ -1,0 +1,31 @@
+/* Puck Spacer block. Height, color and lines are the editor's, applied inline. */
+
+.puck-spacer {
+  position: relative;
+  inline-size: 100%;
+}
+
+/* While editing, show where the space is, since it is otherwise invisible. */
+.puck-spacer--editing {
+  display: grid;
+  place-items: center;
+  min-block-size: calc(var(--spacing) * 4);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--color-primary) 8%, transparent) 0 6px,
+    transparent 6px 12px
+  );
+  outline: 1px dashed color-mix(in oklab, var(--color-primary) 35%, transparent);
+  outline-offset: -1px;
+}
+
+.puck-spacer__label {
+  padding: 0 calc(var(--spacing) * 2);
+  border-radius: var(--radius-full);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid color-mix(in oklab, var(--color-primary) 30%, transparent);
+}

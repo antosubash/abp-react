@@ -1,0 +1,23 @@
+/*
+ * FlexBlock: lays out the blocks dropped into it in a row or a column.
+ *
+ * In the page builder the children sit inside a slot element, which gets
+ * .flex-block__items, so the flex layout goes on that. Anything rendered
+ * straight inside (as in the stories) is laid out by .flex-block itself.
+ */
+
+.flex-block,
+.flex-block__items {
+  display: flex;
+  flex-direction: var(--flex-block-direction, row);
+  flex-wrap: var(--flex-block-wrap, nowrap);
+  justify-content: var(--flex-block-justify, flex-start);
+  align-items: var(--flex-block-align, stretch);
+  gap: var(--flex-block-gap, 0px);
+  min-inline-size: 0;
+}
+
+/* With a slot inside, the block is only its frame and the slot fills it. */
+.flex-block:has(> .flex-block__items) {
+  display: grid;
+}

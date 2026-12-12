@@ -1,0 +1,65 @@
+/*
+ * GridBlock: lays out the blocks dropped into it on a grid, inside a quiet
+ * panel on the theme's surface.
+ *
+ * In the page builder the children sit inside a slot element, which gets
+ * .grid-block__items, so the grid goes on that. Anything rendered straight
+ * inside (as in the stories) is laid out by .grid-block itself.
+ */
+
+.grid-block {
+  position: relative;
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background:
+    radial-gradient(90% 60% at 0% 0%, color-mix(in oklab, var(--color-primary) 5%, transparent), transparent 70%),
+    radial-gradient(70% 50% at 100% 100%, color-mix(in oklab, var(--app-accent-2) 4%, transparent), transparent 70%),
+    var(--color-surface);
+  box-shadow: var(--app-shadow-card);
+}
+
+/* An editor's own background color replaces the themed one. */
+.grid-block--custom-bg {
+  background-image: none;
+}
+
+.grid-block,
+.grid-block__items {
+  display: grid;
+  grid-template-columns: var(--grid-block-columns, 1fr);
+  grid-template-rows: var(--grid-block-rows, auto);
+  justify-content: var(--grid-block-justify, start);
+  align-items: var(--grid-block-align, start);
+  gap: var(--grid-block-gap, 16px);
+  min-inline-size: 0;
+}
+
+/* With a slot inside, the block is only its frame and the slot fills it. */
+.grid-block:has(> .grid-block__items) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto;
+  justify-content: stretch;
+  align-items: stretch;
+}
+
+/* Phones: fixed column tracks fold into one column. */
+@media (max-width: 39.999rem) {
+  .grid-block:not(.grid-block--fluid),
+  .grid-block:not(.grid-block--fluid) > .grid-block__items {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grid-block {
+    transition: box-shadow var(--nuv-duration-slow) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .grid-block:hover {
+      box-shadow: var(--app-shadow-card), var(--app-shadow-glow);
+    }
+  }
+}

@@ -1,0 +1,245 @@
+/*
+ * Puck Welcome block: the first thing a new page shows. Aurora light over the
+ * surface, a faint grid, and the three steps to build the page. Colors,
+ * padding and radius an editor typed arrive as inline values.
+ */
+
+.puck-welcome {
+  --puck-welcome-ink: var(--puck-welcome-fg, var(--color-foreground));
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: calc(var(--spacing) * 4);
+  color: var(--puck-welcome-ink);
+  background:
+    radial-gradient(70% 90% at 15% -10%, color-mix(in oklab, var(--color-primary) 22%, transparent), transparent 65%),
+    radial-gradient(50% 70% at 100% 0%, color-mix(in oklab, var(--app-accent-2) 16%, transparent), transparent 65%),
+    radial-gradient(60% 80% at 60% 120%, color-mix(in oklab, var(--app-accent) 16%, transparent), transparent 65%),
+    var(--color-surface);
+  border: 1px solid var(--app-hairline);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--app-shadow-card), var(--app-shadow-glow);
+  text-align: var(--puck-welcome-align, center);
+}
+
+/* An editor's own background replaces the aurora. */
+.puck-welcome--custom-bg {
+  background: var(--puck-welcome-bg);
+}
+
+.puck-welcome--align-left {
+  --puck-welcome-align: start;
+  --puck-welcome-justify: start;
+}
+
+.puck-welcome--align-right {
+  --puck-welcome-align: end;
+  --puck-welcome-justify: end;
+}
+
+/* A slow orb of brand light behind the title. */
+.puck-welcome__glow {
+  position: absolute;
+  inset-block-start: -30%;
+  inset-inline-start: 50%;
+  inline-size: min(36rem, 90%);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--app-gradient);
+  filter: blur(90px);
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+.puck-welcome__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--app-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--app-grid-line) 1px, transparent 1px);
+  background-size: 2.5rem 2.5rem;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, var(--color-foreground), transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, var(--color-foreground), transparent 80%);
+  pointer-events: none;
+}
+
+.puck-welcome__body {
+  position: relative;
+  display: grid;
+  gap: calc(var(--spacing) * 5);
+  justify-items: var(--puck-welcome-justify, center);
+  max-inline-size: 60rem;
+  margin-inline: auto;
+}
+
+.puck-welcome__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--spacing) * 3);
+}
+
+.puck-welcome__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  border-radius: var(--radius-lg);
+  color: var(--color-primary-foreground);
+  background: var(--app-gradient);
+  box-shadow: 0 14px 34px -12px var(--app-glow), 0 0 0 1px var(--app-hairline) inset;
+}
+
+.puck-welcome__title {
+  max-inline-size: 20ch;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  color: inherit;
+}
+
+.puck-welcome__description {
+  max-inline-size: 40rem;
+  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  line-height: var(--leading-relaxed);
+  color: color-mix(in oklab, var(--puck-welcome-ink) 72%, transparent);
+}
+
+/* The three steps */
+.puck-welcome__steps {
+  display: grid;
+  gap: calc(var(--spacing) * 3);
+  inline-size: 100%;
+  margin: calc(var(--spacing) * 3) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: start;
+}
+
+@media (min-width: 48rem) {
+  .puck-welcome__steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 4);
+  }
+}
+
+.puck-welcome__step {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: calc(var(--spacing) * 1.5) calc(var(--spacing) * 3);
+  padding: calc(var(--spacing) * 5);
+  color: var(--color-foreground);
+  background: var(--app-glass);
+  border: 1px solid var(--app-hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--app-shadow-card);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.puck-welcome__step-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: var(--radius-md);
+  color: var(--color-primary);
+  background: color-mix(in oklab, var(--color-primary) 13%, var(--color-surface));
+  border: 1px solid color-mix(in oklab, var(--color-primary) 26%, transparent);
+}
+
+.puck-welcome__step-number {
+  justify-self: end;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-muted-foreground);
+}
+
+.puck-welcome__step-title {
+  grid-column: 1 / -1;
+  margin-block-start: calc(var(--spacing) * 2);
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+.puck-welcome__step-text {
+  grid-column: 1 / -1;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-muted-foreground);
+}
+
+.puck-welcome__hint {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: calc(var(--spacing) * 2);
+  max-inline-size: 44rem;
+  padding: calc(var(--spacing) * 2.5) calc(var(--spacing) * 4);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  text-align: start;
+  color: var(--color-foreground);
+  background: color-mix(in oklab, var(--color-primary) 9%, var(--color-surface));
+  border: 1px solid color-mix(in oklab, var(--color-primary) 24%, transparent);
+  border-radius: var(--radius-lg);
+}
+
+.puck-welcome__hint > svg {
+  flex: none;
+  margin-block-start: 0.3em;
+  color: var(--color-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .puck-welcome__glow {
+    animation: puck-welcome-drift 14s var(--ease-in-out) infinite alternate;
+  }
+
+  .puck-welcome__step {
+    animation: puck-welcome-rise 0.6s var(--ease-out) both;
+    transition:
+      transform 0.25s var(--ease-out),
+      border-color 0.25s var(--ease-out);
+  }
+
+  .puck-welcome__step:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  .puck-welcome__step:nth-child(3) {
+    animation-delay: 0.16s;
+  }
+
+  .puck-welcome__step:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in oklab, var(--color-primary) 35%, transparent);
+  }
+}
+
+@keyframes puck-welcome-drift {
+  from {
+    translate: -60% 0;
+    opacity: 0.14;
+  }
+  to {
+    translate: -40% 8%;
+    opacity: 0.24;
+  }
+}
+
+@keyframes puck-welcome-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

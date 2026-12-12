@@ -1,10 +1,6 @@
-import { AdminLoading } from '@/components/ui/AdminLoading'
+import { AdminLoading } from '@/components/shared/AdminLoading'
 
-/**
- * Next.js loading component for the admin page.
- * This file is automatically used by Next.js to show a loading state
- * while the admin page is being rendered.
- */
-export default function AdminPageLoading() {
+/** Shown by Next.js while an admin page's server data loads. */
+export default function Loading() {
   return <AdminLoading />
-} 
+}

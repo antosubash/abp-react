@@ -1,20 +1,29 @@
-import SideBarMenu from '@/components/navbar/side-nav-bar'
-import SideNavBarMobile from '@/components/navbar/side-nav-bar-mobile'
-import { AdminErrorBoundary } from '@/components/ui/AdminErrorBoundary'
-import { Toaster } from '@/components/ui/toaster'
+import { AdminSidebar } from '@/components/navbar/AdminSidebar'
+import { AdminTopbar } from '@/components/navbar/AdminTopbar'
+import { AdminErrorBoundary } from '@/components/shared/AdminErrorBoundary'
+import { SidebarMain, SidebarProvider } from '@nuvui/react'
+import { cookies } from 'next/headers'
 
-export function AdminLayout({ children }: { children: React.ReactNode }): React.ReactElement {
+export async function AdminLayout({
+  children,
+}: {
+  children: React.ReactNode
+}): Promise<React.ReactElement> {
+  // Arrive in the state the sidebar was left in, instead of expanding and then collapsing.
+  const remembered = (await cookies()).get('nuv-sidebar')?.value
+
   return (
-    <AdminErrorBoundary>
-      <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
-        <SideBarMenu />
-        <div className="flex flex-col">
-          <SideNavBarMobile />
-          <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6">{children}</main>
+    <SidebarProvider defaultOpen={remembered !== 'false'}>
+      <AdminSidebar />
+      <SidebarMain asChild>
+        <div className="admin-shell__frame">
+          <AdminTopbar />
+          <main className="admin-shell__content">
+            <AdminErrorBoundary>{children}</AdminErrorBoundary>
+          </main>
         </div>
-      </div>
-      <Toaster />
-    </AdminErrorBoundary>
+      </SidebarMain>
+    </SidebarProvider>
   )
 }
 

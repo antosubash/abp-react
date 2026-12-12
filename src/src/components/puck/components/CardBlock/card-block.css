@@ -1,0 +1,126 @@
+/* CardBlock: a card an editor places in the page builder. */
+
+.card-block {
+  position: relative;
+  margin: calc(var(--spacing) * 4);
+  overflow: hidden;
+  isolation: isolate;
+  --nuv-card-title-size: var(--text-xl);
+}
+
+/* Default: the surface with a soft brand light in one corner. */
+.card-block--default {
+  background-image: radial-gradient(
+    120% 80% at 100% 0%,
+    color-mix(in oklab, var(--color-primary) 7%, transparent),
+    transparent 60%
+  );
+}
+
+/* Outline: flat, with a stronger edge and no shadow. */
+.card-block--outline {
+  --nuv-card-bg: transparent;
+  --nuv-card-shadow: none;
+  --nuv-card-border: color-mix(in oklab, var(--color-border-strong) 35%, var(--color-border));
+}
+
+.card-block--center {
+  text-align: center;
+}
+
+.card-block--right {
+  text-align: end;
+}
+
+/* A picture at the top runs to the edges. */
+.card-block--media {
+  padding-block-start: 0;
+}
+
+.card-block__media {
+  border-block-end: 1px solid var(--app-hairline);
+}
+
+.card-block__image {
+  object-fit: cover;
+}
+
+.card-block__title {
+  font-family: var(--font-display);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.02em;
+  line-height: var(--leading-tight);
+}
+
+.card-block__description {
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+}
+
+/* Extra content: a quiet callout with a brand edge. */
+.card-block__note {
+  padding: calc(var(--spacing) * 3) calc(var(--spacing) * 4);
+  border-inline-start: 3px solid color-mix(in oklab, var(--color-primary) 45%, var(--color-border));
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--color-muted) 70%, transparent);
+  color: var(--color-muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  text-align: start;
+}
+
+.card-block__footer {
+  justify-content: flex-start;
+}
+
+.card-block--center .card-block__footer {
+  justify-content: center;
+}
+
+.card-block--right .card-block__footer {
+  justify-content: flex-end;
+}
+
+.card-block__action {
+  box-shadow: 0 10px 30px -12px var(--app-glow);
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-block {
+    transition:
+      transform var(--nuv-duration-slow) var(--ease-out),
+      box-shadow var(--nuv-duration-slow) var(--ease-out),
+      border-color var(--nuv-duration-slow) var(--ease-out);
+  }
+
+  .card-block__image {
+    transition: transform 0.6s var(--ease-out);
+  }
+
+  .card-block__arrow {
+    transition: transform var(--nuv-duration-slow) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .card-block:hover {
+      transform: translateY(-3px);
+    }
+
+    .card-block--default:hover {
+      --nuv-card-shadow: var(--app-shadow-card), var(--app-shadow-glow);
+    }
+
+    .card-block--outline:hover {
+      --nuv-card-border: color-mix(in oklab, var(--color-primary) 50%, var(--color-border));
+    }
+
+    .card-block:hover .card-block__image {
+      transform: scale(1.04);
+    }
+
+    .card-block__action:hover .card-block__arrow {
+      transform: translateX(3px);
+    }
+  }
+}

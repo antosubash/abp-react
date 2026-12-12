@@ -1,0 +1,46 @@
+/* Puck Video block. Width, height and padding an editor typed are applied inline. */
+
+.puck-video {
+  display: flex;
+  justify-content: center;
+}
+
+.puck-video--align-left {
+  justify-content: flex-start;
+}
+
+.puck-video--align-right {
+  justify-content: flex-end;
+}
+
+.puck-video__frame {
+  --nuv-aspect-ratio-radius: var(--radius-xl);
+  --nuv-aspect-ratio-fit: contain;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-muted);
+  border: 1px solid var(--app-hairline);
+  box-shadow: var(--app-shadow-card), var(--shadow-lg);
+}
+
+.puck-video__media {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+}
+
+.puck-video__placeholder {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: calc(var(--spacing) * 2);
+  min-block-size: 12rem;
+  color: var(--color-muted-foreground);
+  background:
+    radial-gradient(circle at 70% 20%, color-mix(in oklab, var(--app-accent-2) 12%, transparent), transparent 60%),
+    radial-gradient(circle at 20% 90%, color-mix(in oklab, var(--color-primary) 14%, transparent), transparent 60%),
+    var(--color-muted);
+}

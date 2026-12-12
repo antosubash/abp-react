@@ -1,0 +1,23 @@
+/* Layout for CarouselBlockDemo only. */
+
+.carousel-block-demo {
+  display: grid;
+  gap: calc(var(--spacing) * 12);
+  padding: calc(var(--spacing) * 8);
+}
+
+.carousel-block-demo__title {
+  font-size: clamp(1.75rem, 1.3rem + 1.5vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.carousel-block-demo__section {
+  display: grid;
+  gap: calc(var(--spacing) * 4);
+}
+
+.carousel-block-demo__heading {
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-semibold);
+}

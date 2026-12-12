@@ -1,0 +1,12 @@
+{
+  "context": {
+    "fileName": ["GEMINI.md"]
+  },
+  "mcpServers": {
+    "nuvui": {
+      "httpUrl": "https://nuvui.nuvraxis.com/mcp",
+      "description": "nuvui component library docs: rules, components, blocks, tokens and changes. Public and read-only.",
+      "timeout": 30000
+    }
+  }
+}

@@ -1,0 +1,32 @@
+.admin-loading__eyebrow {
+  inline-size: 6rem;
+}
+
+.admin-loading__title {
+  inline-size: min(22rem, 80%);
+  block-size: 2.25rem;
+}
+
+.admin-loading__line {
+  inline-size: 60%;
+}
+
+.admin-loading__value {
+  inline-size: 50%;
+  block-size: 2rem;
+}
+
+.admin-loading__profile {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--spacing) * 4);
+}
+
+.admin-loading__avatar {
+  inline-size: 4rem;
+  block-size: 4rem;
+}
+
+.admin-loading__grow {
+  flex: 1;
+}
