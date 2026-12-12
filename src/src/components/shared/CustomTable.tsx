@@ -27,13 +27,14 @@ import {
   TableHeader,
   TableRow,
 } from '@nuvui/table'
-import { flexRender, type Table as TanstackTable } from '@tanstack/react-table'
+import type { PagedTable } from '@/lib/table'
+import { flexRender, type RowData } from '@tanstack/react-table'
 import { Inbox } from 'lucide-react'
 import { useMemo } from 'react'
 import './custom-table.css'
 
-export type TableViewProps<T> = {
-  table: TanstackTable<T>
+export type TableViewProps<T extends RowData> = {
+  table: PagedTable<T>
   totalCount: number
   pageSize: number
   isLoading?: boolean
@@ -47,7 +48,7 @@ export type TableViewProps<T> = {
  * A server-paged table for a TanStack table instance, drawn with nuvui's Table parts.
  * Only the leaf header row is shown: column groups are for grouping, not display.
  */
-export function CustomTable<T>({
+export function CustomTable<T extends RowData>({
   table,
   totalCount,
   pageSize,
@@ -57,7 +58,7 @@ export function CustomTable<T>({
   className,
   'aria-label': ariaLabel = 'Data table',
 }: TableViewProps<T>) {
-  const pageIndex = table.getState().pagination.pageIndex
+  const pageIndex = table.state.pagination.pageIndex
   const pageCount = Math.max(1, Math.ceil(totalCount / pageSize))
   const headerGroups = table.getHeaderGroups()
   const leafHeaders = headerGroups[headerGroups.length - 1]
@@ -97,18 +98,7 @@ export function CustomTable<T>({
           <TableHeader>
             <TableRow>
               {leafHeaders?.headers.map((header) => (
-                <TableHead
-                  key={header.id}
-                  aria-sort={
-                    header.column.getCanSort()
-                      ? header.column.getIsSorted() === 'asc'
-                        ? 'ascending'
-                        : header.column.getIsSorted() === 'desc'
-                          ? 'descending'
-                          : 'none'
-                      : undefined
-                  }
-                >
+                <TableHead key={header.id}>
                   {header.isPlaceholder
                     ? null
                     : flexRender(header.column.columnDef.header, header.getContext())}
@@ -128,8 +118,8 @@ export function CustomTable<T>({
                   </TableRow>
                 ))
               : table.getRowModel().rows.map((row) => (
-                  <TableRow key={row.id} selected={row.getIsSelected()}>
-                    {row.getVisibleCells().map((cell) => (
+                  <TableRow key={row.id}>
+                    {row.getAllCells().map((cell) => (
                       <TableCell key={cell.id} data-cell={cell.column.id}>
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </TableCell>

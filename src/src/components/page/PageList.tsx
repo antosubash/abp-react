@@ -8,7 +8,8 @@ import { usePages } from '@/lib/hooks/usePages'
 import { Permissions } from '@/lib/utils'
 import { Badge, Button } from '@nuvui/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ColumnDef, PaginationState, getCoreRowModel, useReactTable } from '@tanstack/react-table'
+import { pagedFeatures, type PagedColumnDef } from '@/lib/table'
+import { PaginationState, useTable } from '@tanstack/react-table'
 import { ExternalLink, FileText, Home } from 'lucide-react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -55,12 +56,12 @@ export const PageList = () => {
     [router]
   )
 
-  const table = useReactTable({
+  const table = useTable({
+    features: pagedFeatures,
     data: data?.items ?? [],
-    pageCount: data?.totalCount ?? -1,
+    rowCount: data?.totalCount ?? 0,
     state: { pagination },
     columns,
-    getCoreRowModel: getCoreRowModel(),
     onPaginationChange: setPagination,
     manualPagination: true,
   })
@@ -107,7 +108,7 @@ export const PageList = () => {
 const getPageColumns = (actions: {
   onEdit: (page: VoloCmsKitAdminPagesPageDto) => void
   onDelete: (page: VoloCmsKitAdminPagesPageDto) => void
-}): ColumnDef<VoloCmsKitAdminPagesPageDto>[] => [
+}): PagedColumnDef<VoloCmsKitAdminPagesPageDto>[] => [
   {
     header: 'Page Management',
     columns: [

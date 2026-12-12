@@ -13,7 +13,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@nuvui/react'
-import { ArrowRight, BookOpen, Github, LogIn, LogOut, Menu, Palette, Zap } from 'lucide-react'
+import { GithubIcon } from '@/components/shared/GithubIcon'
+import { ArrowRight, BookOpen, LogIn, LogOut, Menu, Palette, Zap } from 'lucide-react'
 import Link from 'next/link'
 import './navbar.css'
 import { UserMenu } from './UserMenu'
@@ -21,7 +22,7 @@ import { UserMenu } from './UserMenu'
 const resources = [
   { name: 'Components', href: 'https://abp-react-storybook.antosubash.com', icon: Palette },
   { name: 'Docs', href: 'https://antosubash.github.io/abp-react/', icon: BookOpen },
-  { name: 'GitHub', href: 'https://github.com/antosubash/abp-react', icon: Github },
+  { name: 'GitHub', href: 'https://github.com/antosubash/abp-react', icon: GithubIcon },
 ]
 
 export default function TopNavBar() {
